@@ -1,0 +1,851 @@
+{
+  "global_importance": {
+    "Contract": 0.7921286459386191,
+    "tenure": 0.34168876918941865,
+    "OnlineSecurity": 0.22951790263007107,
+    "InternetService": 0.19574993666866294,
+    "TechSupport": 0.16058006609468553,
+    "PaymentMethod": 0.15833469055635419,
+    "MonthlyCharges": 0.15504427873018164,
+    "charges_per_tenure_month": 0.14614179553713164,
+    "TotalCharges": 0.13576746922693345,
+    "PaperlessBilling": 0.10370019391170865,
+    "MultipleLines": 0.070276399159007,
+    "OnlineBackup": 0.06112343313512988,
+    "StreamingMovies": 0.04814654882269823,
+    "Dependents": 0.03636753891530758,
+    "StreamingTV": 0.029541855807937036,
+    "SeniorCitizen": 0.025809786250587417,
+    "PhoneService": 0.01423500004014246,
+    "gender": 0.01239495546137348,
+    "DeviceProtection": 0.010353665746282981,
+    "n_addon_services": 0.009736741622269991,
+    "Partner": 0.0029897753662763075
+  },
+  "test_summary": {
+    "n_customers": 1409,
+    "n_positive_net_value": 895,
+    "mean_best_net_value_positive": 247.8851469557981,
+    "best_action_counts": {
+      "contract_two_year + add_online_security + auto_payment": 138,
+      "contract_two_year": 122,
+      "contract_two_year + add_online_security": 120,
+      "contract_one_year": 84,
+      "auto_payment": 58,
+      "add_online_security": 52,
+      "contract_two_year + auto_payment": 51,
+      "contract_one_year + auto_payment": 45,
+      "contract_two_year + add_tech_support + add_online_security": 32,
+      "contract_one_year + add_online_security + auto_payment": 32
+    }
+  },
+  "examples": [
+    {
+      "customer_id": "1400-MMYXY",
+      "profile": {
+        "tenure": "3",
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Electronic check",
+        "TechSupport": "No",
+        "OnlineSecurity": "No",
+        "MonthlyCharges": 105.9
+      },
+      "risk": 0.9458428740501403,
+      "clv": 2032.5021242536602,
+      "drivers": [
+        {
+          "feature": "Contract",
+          "value": "Month-to-month",
+          "shap": 0.5525055254809559,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "tenure",
+          "value": "3",
+          "shap": 0.3582243680953979,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "charges_per_tenure_month",
+          "value": "111.55",
+          "shap": 0.2194281816482544,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": "105.90",
+          "shap": 0.21724791526794435,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap": 0.20542783103883266,
+          "direction": "raises risk"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "action": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.14985548108816146,
+          "risk_reduction": 0.7959873929619788,
+          "clv": 2032.5021242536602,
+          "cost": 260.62,
+          "expected_net_value": 1357.226067074355
+        },
+        {
+          "rank": 2,
+          "action": "contract_two_year + add_tech_support + add_online_security + auto_payment + discount_10",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security",
+            "auto_payment",
+            "discount_10"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.10447825938463211,
+          "risk_reduction": 0.8413646146655083,
+          "clv": 2032.5021242536602,
+          "cost": 387.70000000000005,
+          "expected_net_value": 1322.3753665795077
+        },
+        {
+          "rank": 3,
+          "action": "contract_two_year + add_online_security + auto_payment + discount_10",
+          "actions": [
+            "contract_two_year",
+            "add_online_security",
+            "auto_payment",
+            "discount_10"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.12652214914560317,
+          "risk_reduction": 0.8193207249045371,
+          "clv": 2032.5021242536602,
+          "cost": 357.70000000000005,
+          "expected_net_value": 1307.5711138135205
+        }
+      ],
+      "dice": {
+        "n_counterfactuals": 5,
+        "best_plan": "contract_two_year",
+        "net_value": 1046.3153679947213,
+        "same_as_exhaustive": false
+      }
+    },
+    {
+      "customer_id": "5052-PNLOS",
+      "profile": {
+        "tenure": "3",
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Bank transfer (automatic)",
+        "TechSupport": "No",
+        "OnlineSecurity": "No",
+        "MonthlyCharges": 105.35
+      },
+      "risk": 0.9458428740501403,
+      "clv": 2030.15887948455,
+      "drivers": [
+        {
+          "feature": "Contract",
+          "value": "Month-to-month",
+          "shap": 0.5691227744799108,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "tenure",
+          "value": "3",
+          "shap": 0.403043270111084,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "charges_per_tenure_month",
+          "value": "107.75",
+          "shap": 0.3129576563835144,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": "105.35",
+          "shap": 0.25141496658325196,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap": 0.22559951680013912,
+          "direction": "raises risk"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "action": "contract_two_year + add_tech_support + add_online_security",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.14985548108816146,
+          "risk_reduction": 0.7959873929619788,
+          "clv": 2030.15887948455,
+          "cost": 249.63,
+          "expected_net_value": 1366.3508737795191
+        },
+        {
+          "rank": 2,
+          "action": "contract_two_year + add_tech_support + add_online_security + discount_10",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security",
+            "discount_10"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; 10% off the monthly charge for 12 months",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.10473048835992813,
+          "risk_reduction": 0.8411123856902122,
+          "clv": 2030.15887948455,
+          "cost": 376.05,
+          "expected_net_value": 1331.541778453418
+        },
+        {
+          "rank": 3,
+          "action": "contract_two_year + add_online_security + discount_10",
+          "actions": [
+            "contract_two_year",
+            "add_online_security",
+            "discount_10"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; 10% off the monthly charge for 12 months",
+          "risk_before": 0.9458428740501403,
+          "risk_after": 0.12652214914560317,
+          "risk_reduction": 0.8193207249045371,
+          "clv": 2030.15887948455,
+          "cost": 346.05,
+          "expected_net_value": 1317.3012448106642
+        }
+      ],
+      "dice": {
+        "n_counterfactuals": 5,
+        "best_plan": "contract_two_year + discount_10",
+        "net_value": 1084.0302529212495,
+        "same_as_exhaustive": false
+      }
+    },
+    {
+      "customer_id": "4587-VVTOX",
+      "profile": {
+        "tenure": "6",
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Electronic check",
+        "TechSupport": "No",
+        "OnlineSecurity": "No",
+        "MonthlyCharges": 105.3
+      },
+      "risk": 0.9046663999557495,
+      "clv": 2003.7407041770891,
+      "drivers": [
+        {
+          "feature": "Contract",
+          "value": "Month-to-month",
+          "shap": 0.5834499441785738,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "tenure",
+          "value": "6",
+          "shap": 0.3188555002212524,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap": 0.24492044397629797,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": "105.30",
+          "shap": 0.220564541220665,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "OnlineSecurity",
+          "value": "No",
+          "shap": 0.1672096518566832,
+          "direction": "raises risk"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "action": "contract_two_year + add_online_security + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_online_security",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.10600032955408097,
+          "risk_reduction": 0.7986660704016685,
+          "clv": 2003.7407041770891,
+          "cost": 229.53999999999996,
+          "expected_net_value": 1370.7797143089879
+        },
+        {
+          "rank": 2,
+          "action": "contract_two_year + add_tech_support + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.10866020619869232,
+          "risk_reduction": 0.7960061937570572,
+          "clv": 2003.7407041770891,
+          "cost": 229.53999999999996,
+          "expected_net_value": 1365.4500112080902
+        },
+        {
+          "rank": 3,
+          "action": "contract_two_year + add_tech_support + add_online_security",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.10600032955408097,
+          "risk_reduction": 0.7986660704016685,
+          "clv": 2003.7407041770891,
+          "cost": 249.53999999999996,
+          "expected_net_value": 1350.7797143089879
+        }
+      ],
+      "dice": {
+        "n_counterfactuals": 5,
+        "best_plan": "contract_two_year + discount_10",
+        "net_value": 1063.3269039133247,
+        "same_as_exhaustive": false
+      }
+    },
+    {
+      "customer_id": "7181-BQYBV",
+      "profile": {
+        "tenure": "1",
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Electronic check",
+        "TechSupport": "No",
+        "OnlineSecurity": "Yes",
+        "MonthlyCharges": 102.45
+      },
+      "risk": 0.9046663999557495,
+      "clv": 1945.4837772565593,
+      "drivers": [
+        {
+          "feature": "Contract",
+          "value": "Month-to-month",
+          "shap": 0.6472353839315474,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "tenure",
+          "value": "1",
+          "shap": 0.5844254732131958,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "OnlineSecurity",
+          "value": "Yes",
+          "shap": -0.32408028565114366,
+          "direction": "lowers risk"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": "102.45",
+          "shap": 0.263221937417984,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "charges_per_tenure_month",
+          "value": "102.45",
+          "shap": 0.24184030890464783,
+          "direction": "raises risk"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "action": "contract_two_year + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.125206358730793,
+          "risk_reduction": 0.7794600412249565,
+          "clv": 1945.4837772565593,
+          "cost": 194.41,
+          "expected_net_value": 1322.0168652228817
+        },
+        {
+          "rank": 2,
+          "action": "contract_two_year + add_tech_support + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.11125800460577011,
+          "risk_reduction": 0.7934083953499794,
+          "clv": 1945.4837772565593,
+          "cost": 224.41,
+          "expected_net_value": 1319.1531618925435
+        },
+        {
+          "rank": 3,
+          "action": "contract_two_year + add_tech_support",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months",
+          "risk_before": 0.9046663999557495,
+          "risk_after": 0.1370034322142601,
+          "risk_reduction": 0.7676629677414895,
+          "clv": 1945.4837772565593,
+          "cost": 214.41,
+          "expected_net_value": 1279.065850141693
+        }
+      ],
+      "dice": {
+        "n_counterfactuals": 5,
+        "best_plan": "contract_two_year + discount_10",
+        "net_value": 1209.0768652228817,
+        "same_as_exhaustive": false
+      }
+    },
+    {
+      "customer_id": "8884-ADFVN",
+      "profile": {
+        "tenure": "7",
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "PaymentMethod": "Electronic check",
+        "TechSupport": "No",
+        "OnlineSecurity": "No",
+        "MonthlyCharges": 101.95
+      },
+      "risk": 0.9676939129829407,
+      "clv": 1798.3392292091114,
+      "drivers": [
+        {
+          "feature": "Contract",
+          "value": "Month-to-month",
+          "shap": 0.5712998999981209,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "tenure",
+          "value": "7",
+          "shap": 0.25442794561386106,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap": 0.23457170200999827,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": "101.95",
+          "shap": 0.21890093386173248,
+          "direction": "raises risk"
+        },
+        {
+          "feature": "charges_per_tenure_month",
+          "value": "100.12",
+          "shap": 0.18986934721469878,
+          "direction": "raises risk"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "action": "contract_two_year + add_online_security + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_online_security",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9676939129829407,
+          "risk_after": 0.12390327155590057,
+          "risk_reduction": 0.8437906414270402,
+          "clv": 1798.3392292091114,
+          "cost": 223.51,
+          "expected_net_value": 1293.9118117177652
+        },
+        {
+          "rank": 2,
+          "action": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "add_online_security",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9676939129829407,
+          "risk_after": 0.11125800460577011,
+          "risk_reduction": 0.8564359083771707,
+          "clv": 1798.3392292091114,
+          "cost": 253.51,
+          "expected_net_value": 1286.6522913380063
+        },
+        {
+          "rank": 3,
+          "action": "contract_two_year + add_tech_support + auto_payment",
+          "actions": [
+            "contract_two_year",
+            "add_tech_support",
+            "auto_payment"
+          ],
+          "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; One-off incentive to switch to automatic credit-card payment",
+          "risk_before": 0.9676939129829407,
+          "risk_after": 0.1370034322142601,
+          "risk_reduction": 0.8306904807686806,
+          "clv": 1798.3392292091114,
+          "cost": 223.51,
+          "expected_net_value": 1270.3532788968953
+        }
+      ],
+      "dice": {
+        "n_counterfactuals": 5,
+        "best_plan": "contract_two_year",
+        "net_value": 1012.273811419934,
+        "same_as_exhaustive": false
+      }
+    }
+  ],
+  "dice_check": {
+    "n_customers": 14,
+    "n_with_counterfactuals": 14,
+    "locked_unchanged_share": 1.0,
+    "same_plan_share": 0.0,
+    "dice_never_beats_exhaustive": true,
+    "mean_share_of_optimum": 0.7674850390982992,
+    "mean_gap": 235.95843013786512
+  },
+  "dice_rows": [
+    {
+      "customer_id": "1400-MMYXY",
+      "risk_before": 0.9458428740501403,
+      "exhaustive_best": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+      "exhaustive_net": 1357.226067074355,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 1046.3153679947213,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "5052-PNLOS",
+      "risk_before": 0.9458428740501403,
+      "exhaustive_best": "contract_two_year + add_tech_support + add_online_security",
+      "exhaustive_net": 1366.3508737795191,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 1084.0302529212495,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "4587-VVTOX",
+      "risk_before": 0.9046663999557495,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 1370.7797143089879,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 1063.3269039133247,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "7181-BQYBV",
+      "risk_before": 0.9046663999557495,
+      "exhaustive_best": "contract_two_year + auto_payment",
+      "exhaustive_net": 1322.0168652228817,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 1209.0768652228817,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "8884-ADFVN",
+      "risk_before": 0.9676939129829407,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 1293.9118117177652,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 1012.273811419934,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "5178-LMXOP",
+      "risk_before": 1.0,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 1106.8849927017568,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 860.5071899421727,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "0295-PPHDO",
+      "risk_before": 1.0,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 866.9793156400076,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 672.5892699562692,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "1069-XAIEM",
+      "risk_before": 0.9956716299057007,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 783.5427896762301,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 544.9357983058374,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "9248-OJYKK",
+      "risk_before": 0.9719298243522644,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 654.2138588223227,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 483.8376744830101,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "6861-XWTWQ",
+      "risk_before": 0.9695684790611268,
+      "exhaustive_best": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+      "exhaustive_net": 1267.3352561466504,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_one_year + auto_payment",
+      "dice_net": 861.2791623575133,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "9057-SIHCH",
+      "risk_before": 0.968140435218811,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 859.5518144911026,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 651.2212824583282,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "6023-YEBUP",
+      "risk_before": 0.9668298482894897,
+      "exhaustive_best": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+      "exhaustive_net": 1022.8150859184209,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 751.8221186633258,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "3722-WPXTK",
+      "risk_before": 0.9545385241508484,
+      "exhaustive_best": "contract_two_year + add_online_security + auto_payment",
+      "exhaustive_net": 577.2493952032961,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year + discount_10",
+      "dice_net": 393.9308149408813,
+      "same_plan": false,
+      "locked_unchanged": true
+    },
+    {
+      "customer_id": "2202-CUYXZ",
+      "risk_before": 0.9545385241508484,
+      "exhaustive_best": "contract_one_year + add_online_security + auto_payment",
+      "exhaustive_net": 664.1217826977172,
+      "dice_n_cfs": 5,
+      "dice_best": "contract_two_year",
+      "dice_net": 574.4150888914529,
+      "same_plan": false,
+      "locked_unchanged": true
+    }
+  ],
+  "catalogue": [
+    {
+      "name": "contract_one_year",
+      "group": "contract",
+      "description": "Move to a one-year contract with 10% off for 12 months",
+      "requires": {
+        "Contract": [
+          "Month-to-month"
+        ]
+      },
+      "set": {
+        "Contract": "One year"
+      },
+      "cost": {
+        "type": "pct_monthly",
+        "pct": 0.1,
+        "months": 12
+      }
+    },
+    {
+      "name": "contract_two_year",
+      "group": "contract",
+      "description": "Move to a two-year contract with 15% off for 12 months",
+      "requires": {
+        "Contract": [
+          "Month-to-month",
+          "One year"
+        ]
+      },
+      "set": {
+        "Contract": "Two year"
+      },
+      "cost": {
+        "type": "pct_monthly",
+        "pct": 0.15,
+        "months": 12
+      }
+    },
+    {
+      "name": "add_tech_support",
+      "group": "tech_support",
+      "description": "Free TechSupport for 6 months",
+      "requires": {
+        "TechSupport": [
+          "No"
+        ]
+      },
+      "set": {
+        "TechSupport": "Yes"
+      },
+      "cost": {
+        "type": "fixed_monthly",
+        "amount": 5,
+        "months": 6
+      }
+    },
+    {
+      "name": "add_online_security",
+      "group": "online_security",
+      "description": "Free OnlineSecurity for 6 months",
+      "requires": {
+        "OnlineSecurity": [
+          "No"
+        ]
+      },
+      "set": {
+        "OnlineSecurity": "Yes"
+      },
+      "cost": {
+        "type": "fixed_monthly",
+        "amount": 5,
+        "months": 6
+      }
+    },
+    {
+      "name": "auto_payment",
+      "group": "payment",
+      "description": "One-off incentive to switch to automatic credit-card payment",
+      "requires": {
+        "PaymentMethod": [
+          "Electronic check",
+          "Mailed check"
+        ]
+      },
+      "set": {
+        "PaymentMethod": "Credit card (automatic)"
+      },
+      "cost": {
+        "type": "one_off",
+        "amount": 10
+      }
+    },
+    {
+      "name": "discount_10",
+      "group": "discount",
+      "description": "10% off the monthly charge for 12 months",
+      "multiply": {
+        "MonthlyCharges": 0.9
+      },
+      "cost": {
+        "type": "pct_monthly",
+        "pct": 0.1,
+        "months": 12
+      }
+    },
+    {
+      "name": "discount_20",
+      "group": "discount",
+      "description": "20% off the monthly charge for 12 months",
+      "multiply": {
+        "MonthlyCharges": 0.8
+      },
+      "cost": {
+        "type": "pct_monthly",
+        "pct": 0.2,
+        "months": 12
+      }
+    }
+  ],
+  "locked_features": [
+    "gender",
+    "SeniorCitizen",
+    "Partner",
+    "Dependents",
+    "tenure"
+  ],
+  "mlflow_run_id": "4b2ef524867b4635bb0dd87b41fbc430",
+  "generated_at": "2026-12-12T16:27:18+00:00"
+}
