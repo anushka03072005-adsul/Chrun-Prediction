@@ -1,0 +1,337 @@
+{
+  "data": {
+    "n_train_fit": 5626,
+    "n_test_eval": 1406,
+    "n_zero_tenure_excluded": 11,
+    "train_event_rate": 0.2657305367934589,
+    "eval_times": [
+      1.0,
+      71.0
+    ]
+  },
+  "cv": {
+    "kaplan_meier": {
+      "integrated_brier": {
+        "mean": 0.18165271178816292,
+        "std": 0.0029014920764630376
+      }
+    },
+    "cox_ph": {
+      "c_index_harrell": {
+        "mean": 0.8654274488157638,
+        "std": 0.008011735765623165
+      },
+      "c_index_uno": {
+        "mean": 0.8530974770015163,
+        "std": 0.016275289891700236
+      },
+      "integrated_brier": {
+        "mean": 0.08162400722401711,
+        "std": 0.002438395067947457
+      }
+    },
+    "random_survival_forest": {
+      "c_index_harrell": {
+        "mean": 0.8478755850239266,
+        "std": 0.009245927315685347
+      },
+      "c_index_uno": {
+        "mean": 0.8439651102841983,
+        "std": 0.014514152302268431
+      },
+      "integrated_brier": {
+        "mean": 0.09448663108515824,
+        "std": 0.0023123329847216695
+      }
+    }
+  },
+  "test": {
+    "kaplan_meier": {
+      "integrated_brier": 0.18341988709902288
+    },
+    "cox_ph": {
+      "c_index_harrell": 0.8547552703890814,
+      "c_index_uno": 0.8460341126578745,
+      "integrated_brier": 0.08415550002977926
+    },
+    "random_survival_forest": {
+      "c_index_harrell": 0.8377954904376442,
+      "c_index_uno": 0.8390927379003172,
+      "integrated_brier": 0.0959323371633165
+    }
+  },
+  "chosen_model": "cox_ph",
+  "chosen_model_path": "models/survival_cox.joblib",
+  "ph_table": [
+    {
+      "covariate": "contract_one_year",
+      "hazard_ratio": 0.22862980355632262,
+      "hr_lower_95": 0.19123882021727415,
+      "hr_upper_95": 0.27333146593779867,
+      "coef_p": 5.41913251273132e-59,
+      "ph_test_stat": 18.84251277649914,
+      "ph_p": 1.4196726889184883e-05,
+      "ph_violated": true
+    },
+    {
+      "covariate": "contract_two_year",
+      "hazard_ratio": 0.07913360719725455,
+      "hr_lower_95": 0.060836900076539344,
+      "hr_upper_95": 0.10293305181840215,
+      "coef_p": 9.808788520372549e-80,
+      "ph_test_stat": 0.16420037985280417,
+      "ph_p": 0.6853184065840114,
+      "ph_violated": false
+    },
+    {
+      "covariate": "device_protection",
+      "hazard_ratio": 0.703052307632629,
+      "hr_lower_95": 0.6220028957552414,
+      "hr_upper_95": 0.7946627751103998,
+      "coef_p": 1.723371127560114e-08,
+      "ph_test_stat": 4.41262233325299,
+      "ph_p": 0.03567396163111648,
+      "ph_violated": true
+    },
+    {
+      "covariate": "has_dependents",
+      "hazard_ratio": 0.8809788030646487,
+      "hr_lower_95": 0.7614869455731039,
+      "hr_upper_95": 1.0192212170690613,
+      "coef_p": 0.08838872606507053,
+      "ph_test_stat": 0.0025180456965411637,
+      "ph_p": 0.9599788435830886,
+      "ph_violated": false
+    },
+    {
+      "covariate": "has_partner",
+      "hazard_ratio": 0.6214778266989903,
+      "hr_lower_95": 0.5533510602890671,
+      "hr_upper_95": 0.6979921369929855,
+      "coef_p": 9.80030579363037e-16,
+      "ph_test_stat": 3.933852433549155,
+      "ph_p": 0.047323417835574075,
+      "ph_violated": true
+    },
+    {
+      "covariate": "internet_fiber",
+      "hazard_ratio": 1.4390491426149974,
+      "hr_lower_95": 1.1411463820938594,
+      "hr_upper_95": 1.8147211149731624,
+      "coef_p": 0.0021004996273773367,
+      "ph_test_stat": 0.19573569441293132,
+      "ph_p": 0.6581851144103636,
+      "ph_violated": false
+    },
+    {
+      "covariate": "internet_none",
+      "hazard_ratio": 0.3635325763504785,
+      "hr_lower_95": 0.2718097553225167,
+      "hr_upper_95": 0.48620747224913413,
+      "coef_p": 9.053368773921042e-12,
+      "ph_test_stat": 0.1781014637151635,
+      "ph_p": 0.6730099148648641,
+      "ph_violated": false
+    },
+    {
+      "covariate": "is_male",
+      "hazard_ratio": 0.9530788281716028,
+      "hr_lower_95": 0.8623931775369066,
+      "hr_upper_95": 1.0533006015925743,
+      "coef_p": 0.34617129534690505,
+      "ph_test_stat": 0.5046879344547256,
+      "ph_p": 0.4774474950233971,
+      "ph_violated": false
+    },
+    {
+      "covariate": "monthly_charges_z",
+      "hazard_ratio": 1.081075668215004,
+      "hr_lower_95": 0.8682196996529407,
+      "hr_upper_95": 1.3461161971718674,
+      "coef_p": 0.4859087265833971,
+      "ph_test_stat": 0.1634940832161023,
+      "ph_p": 0.6859597622826311,
+      "ph_violated": false
+    },
+    {
+      "covariate": "multiple_lines",
+      "hazard_ratio": 0.6353381777299051,
+      "hr_lower_95": 0.5633686009768153,
+      "hr_upper_95": 0.7165017705659609,
+      "coef_p": 1.4154839474189315e-13,
+      "ph_test_stat": 12.261769586657893,
+      "ph_p": 0.0004623328735378348,
+      "ph_violated": true
+    },
+    {
+      "covariate": "online_backup",
+      "hazard_ratio": 0.5056783507860414,
+      "hr_lower_95": 0.4477304725710996,
+      "hr_upper_95": 0.5711261799655236,
+      "coef_p": 4.751333192801153e-28,
+      "ph_test_stat": 1.7518333394151502,
+      "ph_p": 0.18564642197835834,
+      "ph_violated": false
+    },
+    {
+      "covariate": "online_security",
+      "hazard_ratio": 0.5181424456842465,
+      "hr_lower_95": 0.44846754257122207,
+      "hr_upper_95": 0.5986421948852984,
+      "coef_p": 4.515263593441786e-19,
+      "ph_test_stat": 6.550542258664074,
+      "ph_p": 0.010485219845982717,
+      "ph_violated": true
+    },
+    {
+      "covariate": "paperless_billing",
+      "hazard_ratio": 1.2233812165841125,
+      "hr_lower_95": 1.0829149173319703,
+      "hr_upper_95": 1.3820675817987809,
+      "coef_p": 0.001195029418748475,
+      "ph_test_stat": 5.702834296570711e-05,
+      "ph_p": 0.9939746634466224,
+      "ph_violated": false
+    },
+    {
+      "covariate": "pay_credit_card",
+      "hazard_ratio": 0.8858002733305622,
+      "hr_lower_95": 0.7357195649989169,
+      "hr_upper_95": 1.0664962052948177,
+      "coef_p": 0.20044992622834834,
+      "ph_test_stat": 3.536809939813025,
+      "ph_p": 0.060020793332141505,
+      "ph_violated": false
+    },
+    {
+      "covariate": "pay_electronic_check",
+      "hazard_ratio": 1.8188977008930973,
+      "hr_lower_95": 1.5733102059268278,
+      "hr_upper_95": 2.102820431629529,
+      "coef_p": 6.290482388008027e-16,
+      "ph_test_stat": 2.8048759681014426,
+      "ph_p": 0.09397811222119984,
+      "ph_violated": false
+    },
+    {
+      "covariate": "pay_mailed_check",
+      "hazard_ratio": 1.7517068832151643,
+      "hr_lower_95": 1.4625036461992476,
+      "hr_upper_95": 2.098098704011945,
+      "coef_p": 1.134883928852893e-09,
+      "ph_test_stat": 8.42932142263336,
+      "ph_p": 0.003692181057765105,
+      "ph_violated": true
+    },
+    {
+      "covariate": "phone_service",
+      "hazard_ratio": 1.0288205023914923,
+      "hr_lower_95": 0.7973133920693067,
+      "hr_upper_95": 1.3275477831796842,
+      "coef_p": 0.8270751915802375,
+      "ph_test_stat": 0.00022264335747348285,
+      "ph_p": 0.9880950159594417,
+      "ph_violated": false
+    },
+    {
+      "covariate": "senior_citizen",
+      "hazard_ratio": 0.9206855322246532,
+      "hr_lower_95": 0.8151347193775619,
+      "hr_upper_95": 1.0399039926738354,
+      "coef_p": 0.18347117359069454,
+      "ph_test_stat": 0.015267852363630959,
+      "ph_p": 0.9016611698245401,
+      "ph_violated": false
+    },
+    {
+      "covariate": "streaming_movies",
+      "hazard_ratio": 0.8523147328544768,
+      "hr_lower_95": 0.7430819257366021,
+      "hr_upper_95": 0.9776047279318393,
+      "coef_p": 0.02239232160474955,
+      "ph_test_stat": 6.0931450978795985,
+      "ph_p": 0.013570731179527897,
+      "ph_violated": true
+    },
+    {
+      "covariate": "streaming_tv",
+      "hazard_ratio": 0.9328211314613241,
+      "hr_lower_95": 0.8135012649360367,
+      "hr_upper_95": 1.069642176117824,
+      "coef_p": 0.31931788741616457,
+      "ph_test_stat": 7.313557403381427,
+      "ph_p": 0.006843631461213164,
+      "ph_violated": true
+    },
+    {
+      "covariate": "tech_support",
+      "hazard_ratio": 0.6622447660308691,
+      "hr_lower_95": 0.5738936678326882,
+      "hr_upper_95": 0.7641975416657495,
+      "coef_p": 1.6906874993131724e-08,
+      "ph_test_stat": 8.899499124023956,
+      "ph_p": 0.002852488899291977,
+      "ph_violated": true
+    }
+  ],
+  "examples": [
+    {
+      "customer_id": "0013-MHZWF",
+      "contract": "Month-to-month",
+      "tenure": 9,
+      "monthly_charges": 69.4,
+      "p_churn_3m": 0.03711014812036928,
+      "p_churn_6m": 0.07101146853088558,
+      "p_churn_12m": 0.12793413379197593,
+      "clv": 1285.5269751155604
+    },
+    {
+      "customer_id": "0074-HDKDG",
+      "contract": "One year",
+      "tenure": 25,
+      "monthly_charges": 61.6,
+      "p_churn_3m": 0.0014492867949417176,
+      "p_churn_6m": 0.00348784152770909,
+      "p_churn_12m": 0.007499444765865615,
+      "clv": 1297.2772892276857
+    },
+    {
+      "customer_id": "0056-EPFBG",
+      "contract": "Two year",
+      "tenure": 20,
+      "monthly_charges": 39.4,
+      "p_churn_3m": 0.0006206165053987966,
+      "p_churn_6m": 0.001360566186161094,
+      "p_churn_12m": 0.0027176015566141576,
+      "clv": 834.5701204743299
+    }
+  ],
+  "test_outlook_summary": {
+    "p_churn_3m": {
+      "mean": 0.05427402701683816,
+      "median": 0.029898844006249536
+    },
+    "p_churn_6m": {
+      "mean": 0.10118297276085385,
+      "median": 0.06095895596908629
+    },
+    "p_churn_12m": {
+      "mean": 0.18847512847757542,
+      "median": 0.13121041977313874
+    },
+    "clv": {
+      "mean": 1087.7008218840806,
+      "median": 1075.2860950659533
+    }
+  },
+  "clv_assumptions": {
+    "horizon_months": 24,
+    "monthly_discount_rate": 0.01
+  },
+  "extrapolation": {
+    "max_observed_month": 72,
+    "window": 12
+  },
+  "mlflow_run_id": "6514ea38ef2e425f9396c7ab8c137e04",
+  "trained_at": "2026-12-12T14:44:12+00:00"
+}
