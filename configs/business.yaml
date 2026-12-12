@@ -16,3 +16,55 @@ threshold:
 clv:
   horizon_months: 24
   monthly_discount_rate: 0.01   # ASSUMPTION: ~12.7% a year cost of capital
+
+# Phase 3 - action catalogue (next-best-action). ALL COSTS ARE ASSUMPTIONS.
+# Costs are in the dataset's currency units (the same scale as MonthlyCharges / CLV), so that
+# expected net value = (risk_before - risk_after) * CLV - cost is unit-consistent.
+# Cost types:
+#   pct_monthly:   pct * MonthlyCharges * months   (a discount)
+#   fixed_monthly: amount * months                 (a free service for N months)
+#   one_off:       amount                          (a one-time incentive)
+actions:
+  # Immutable customer attributes: no action may change them (enforced in code and tests).
+  locked_features: [gender, SeniorCitizen, Partner, Dependents, tenure]
+  catalogue:
+    - name: contract_one_year
+      group: contract
+      description: Move to a one-year contract with 10% off for 12 months
+      requires: {Contract: [Month-to-month]}
+      set: {Contract: One year}
+      cost: {type: pct_monthly, pct: 0.10, months: 12}
+    - name: contract_two_year
+      group: contract
+      description: Move to a two-year contract with 15% off for 12 months
+      requires: {Contract: [Month-to-month, One year]}
+      set: {Contract: Two year}
+      cost: {type: pct_monthly, pct: 0.15, months: 12}
+    - name: add_tech_support
+      group: tech_support
+      description: Free TechSupport for 6 months
+      requires: {TechSupport: ["No"]}          # excludes customers without internet
+      set: {TechSupport: "Yes"}
+      cost: {type: fixed_monthly, amount: 5, months: 6}
+    - name: add_online_security
+      group: online_security
+      description: Free OnlineSecurity for 6 months
+      requires: {OnlineSecurity: ["No"]}
+      set: {OnlineSecurity: "Yes"}
+      cost: {type: fixed_monthly, amount: 5, months: 6}
+    - name: auto_payment
+      group: payment
+      description: One-off incentive to switch to automatic credit-card payment
+      requires: {PaymentMethod: [Electronic check, Mailed check]}
+      set: {PaymentMethod: Credit card (automatic)}
+      cost: {type: one_off, amount: 10}
+    - name: discount_10
+      group: discount
+      description: 10% off the monthly charge for 12 months
+      multiply: {MonthlyCharges: 0.90}
+      cost: {type: pct_monthly, pct: 0.10, months: 12}
+    - name: discount_20
+      group: discount
+      description: 20% off the monthly charge for 12 months
+      multiply: {MonthlyCharges: 0.80}
+      cost: {type: pct_monthly, pct: 0.20, months: 12}
