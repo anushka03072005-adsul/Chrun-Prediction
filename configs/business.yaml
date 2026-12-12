@@ -70,3 +70,27 @@ actions:
       description: 20% off the monthly charge for 12 months
       multiply: {MonthlyCharges: 0.80}
       cost: {type: pct_monthly, pct: 0.20, months: 12}
+
+# Phase 4 - budget optimiser and policy back-test. ALL VALUES ARE ASSUMPTIONS.
+campaign:
+  # Probability a targeted customer accepts an offer, by action group. A plan (bundle) is
+  # accepted with the probability of its least-accepted action.
+  acceptance:
+    contract: 0.20
+    tech_support: 0.40
+    online_security: 0.40
+    payment: 0.35
+    discount: 0.45
+  # expected value saved = risk_reduction * CLV * acceptance; the full plan cost is budgeted.
+  # Only "at-risk" customers (risk >= the Phase 1 decision threshold) are eligible, and only
+  # plans whose expected value saved exceeds their cost are offered.
+  # Budgets are fractions of the cost of giving every eligible customer their best plan.
+  budget_fractions: [0.05, 0.10, 0.20, 0.30, 0.50, 0.75, 1.00]
+  random_policy_seeds: 20
+  sensitivity:
+    acceptance_multipliers: [0.5, 1.0, 1.5]
+    cost_multipliers: [0.5, 1.0, 1.5]
+    budget_fractions: [0.10, 0.30]
+  solver:
+    time_limit_seconds: 60
+    workers: 1          # single worker: deterministic and light on memory
