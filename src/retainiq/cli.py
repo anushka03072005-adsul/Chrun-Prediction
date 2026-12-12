@@ -18,6 +18,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_eval = sub.add_parser("evaluate", help="Score the saved model on the held-out test set")
     p_eval.add_argument("--json", action="store_true", help="Print raw JSON")
+    sub.add_parser("survival", help="Fit/evaluate survival models (Phase 2) and write reports")
+    p_out = sub.add_parser("outlook", help="Churn outlook and CLV for one customer")
+    p_out.add_argument("customer_id")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -34,6 +37,18 @@ def main(argv: list[str] | None = None) -> int:
             f"threshold {res.final['threshold']:.2f}"
         )
         print("Report written to reports/phase1_metrics.md")
+        return 0
+    if args.command == "survival":
+        from retainiq.survival.train import train_survival
+
+        res_s = train_survival()
+        print(f"Chosen survival model: {res_s['chosen_model']}")
+        print("Report written to reports/phase2_metrics.md")
+        return 0
+    if args.command == "outlook":
+        from retainiq.survival.outlook import customer_outlook
+
+        print(json.dumps(customer_outlook(args.customer_id), indent=2))
         return 0
     res_eval = evaluate()
     print(json.dumps(res_eval, indent=2) if args.json else format_eval(res_eval))
