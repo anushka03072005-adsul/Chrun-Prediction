@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 .env
+
+# Logs
+*.log
