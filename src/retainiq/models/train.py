@@ -300,14 +300,14 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
             "input_columns": list(X_train.columns),
         }
         meta_path = resolve(art["metadata_path"])
-        meta_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        meta_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
         pr_png = reports_dir / "phase1_pr_curve.png"
         cal_png = reports_dir / "phase1_calibration_curve.png"
         plot_pr_curve(y_test.to_numpy(), p_cal, p_raw, pr_png)
         plot_calibration_curve(y_test.to_numpy(), p_cal, p_raw, cal_png)
         metrics_json = reports_dir / "phase1_metrics.json"
-        metrics_json.write_text(json.dumps(_jsonable(result), indent=2), encoding="utf-8")
+        metrics_json.write_text(json.dumps(_jsonable(result), indent=2) + "\n", encoding="utf-8")
         report_md = write_phase1_report(result, reports_dir / "phase1_metrics.md")
 
         mlflow.log_params(
