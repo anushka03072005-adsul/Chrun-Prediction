@@ -23,7 +23,7 @@ from retainiq.models.train import setup_mlflow
 log = logging.getLogger(__name__)
 
 N_EXAMPLES = 5
-N_DICE_CHECK = 30
+N_DICE_CHECK = 10  # high-risk customers added to the 5 examples; DiCE is slow and memory-heavy
 
 
 def run_actions() -> dict[str, Any]:
