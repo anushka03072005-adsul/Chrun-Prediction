@@ -1,0 +1,44 @@
+"""Command-line interface: ``retainiq train`` and ``retainiq evaluate``."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import warnings
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point for the ``retainiq`` console script."""
+    parser = argparse.ArgumentParser(prog="retainiq", description="RetainIQ command line")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p_train = sub.add_parser("train", help="Train, tune, calibrate and save the risk model")
+    p_train.add_argument(
+        "--n-trials", type=int, default=None, help="Override tuning.n_trials in configs/model.yaml"
+    )
+    p_eval = sub.add_parser("evaluate", help="Score the saved model on the held-out test set")
+    p_eval.add_argument("--json", action="store_true", help="Print raw JSON")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    warnings.filterwarnings("ignore", category=FutureWarning)
+    warnings.filterwarnings("ignore", category=UserWarning)
+
+    from retainiq.models.report import format_eval
+    from retainiq.models.train import evaluate, train
+
+    if args.command == "train":
+        res = train(n_trials=args.n_trials)
+        print(
+            f"Final model: {res.final['candidate']} ({res.final['calibration']}), "
+            f"threshold {res.final['threshold']:.2f}"
+        )
+        print("Report written to reports/phase1_metrics.md")
+        return 0
+    res_eval = evaluate()
+    print(json.dumps(res_eval, indent=2) if args.json else format_eval(res_eval))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
