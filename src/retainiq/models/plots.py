@@ -82,9 +82,10 @@ def plot_calibration_curve(
     fig, ax = plt.subplots(figsize=(6, 5.5), dpi=150)
     ax.plot([0, 1], [0, 1], color=INK_2, linestyle=":", linewidth=1.2)
     ax.text(0.93, 0.86, "Perfect calibration", rotation=0, ha="right", color=INK_2, fontsize=8)
-    for proba, color, style, marker, name in (
-        (proba_cal, BLUE, "-", "o", "Calibrated"),
-        (proba_raw, ORANGE, "--", "s", "Uncalibrated"),
+    # Direct labels sit on opposite sides of each line's last point so they never collide.
+    for proba, color, style, marker, name, offset, ha in (
+        (proba_cal, BLUE, "-", "o", "Calibrated", (-8, 8), "right"),
+        (proba_raw, ORANGE, "--", "s", "Uncalibrated", (8, -4), "left"),
     ):
         frac_pos, mean_pred = calibration_curve(y_true, proba, n_bins=n_bins, strategy="quantile")
         ax.plot(
@@ -102,9 +103,9 @@ def plot_calibration_curve(
         ax.annotate(
             name,
             (mean_pred[-1], frac_pos[-1]),
-            xytext=(-6, 8),
+            xytext=offset,
             textcoords="offset points",
-            ha="right",
+            ha=ha,
             color=INK,
             fontsize=8,
         )
