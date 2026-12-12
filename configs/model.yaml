@@ -51,3 +51,21 @@ artifacts:
   mlflow_db: mlflow.db
   mlflow_artifacts: mlruns
   mlflow_experiment: retainiq-risk
+
+# Phase 2 - survival models. Duration = tenure (months), event = Churn.
+survival:
+  # Covariates exclude tenure (the duration) and TotalCharges / charges_per_tenure_month,
+  # which are functions of tenure and would leak the duration into the model.
+  cox_penalizer: 0.01
+  rsf:
+    n_estimators: 200
+    min_samples_leaf: 15
+    max_features: sqrt
+  max_observed_month: 72      # longest tenure in the data; curves are extrapolated beyond it
+  extrapolation_window: 12    # months of the observed curve used to estimate the tail hazard
+  horizons: [3, 6, 12]
+  example_customers: 3
+  artifacts:
+    cox_path: models/survival_cox.joblib
+    rsf_path: models/survival_rsf.joblib
+    metadata_path: models/survival_metadata.json

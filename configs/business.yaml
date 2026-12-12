@@ -11,3 +11,8 @@ currency: INR
 threshold:
   cost_missed_churner: 5000      # ASSUMPTION: revenue lost when a churner gets no offer
   cost_unnecessary_offer: 800    # ASSUMPTION: cost of an offer sent to a customer who would stay
+
+# Phase 2 - customer value (CLV) over a fixed horizon.
+clv:
+  horizon_months: 24
+  monthly_discount_rate: 0.01   # ASSUMPTION: ~12.7% a year cost of capital
