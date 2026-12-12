@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     p_rec = sub.add_parser("recommend", help="Top retention actions for one customer")
     p_rec.add_argument("customer_id")
     p_rec.add_argument("-k", type=int, default=3)
+    sub.add_parser("backtest", help="Phase 4: budget optimiser vs targeting policies")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -65,6 +66,13 @@ def main(argv: list[str] | None = None) -> int:
         from retainiq.actions.recommend import recommend_actions
 
         print(json.dumps(recommend_actions(args.customer_id, args.k), indent=2))
+        return 0
+    if args.command == "backtest":
+        from retainiq.optimize.backtest import run_backtest
+
+        res_b = run_backtest()
+        print(f"Back-test done: {res_b['setup']['n_at_risk']} at-risk customers")
+        print("Report written to reports/phase4_backtest.md")
         return 0
     res_eval = evaluate()
     print(json.dumps(res_eval, indent=2) if args.json else format_eval(res_eval))
