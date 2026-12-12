@@ -21,6 +21,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("survival", help="Fit/evaluate survival models (Phase 2) and write reports")
     p_out = sub.add_parser("outlook", help="Churn outlook and CLV for one customer")
     p_out.add_argument("customer_id")
+    sub.add_parser("actions", help="Phase 3: SHAP, recommendations, DiCE check, report")
+    p_rec = sub.add_parser("recommend", help="Top retention actions for one customer")
+    p_rec.add_argument("customer_id")
+    p_rec.add_argument("-k", type=int, default=3)
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -49,6 +53,18 @@ def main(argv: list[str] | None = None) -> int:
         from retainiq.survival.outlook import customer_outlook
 
         print(json.dumps(customer_outlook(args.customer_id), indent=2))
+        return 0
+    if args.command == "actions":
+        from retainiq.actions.run import run_actions
+
+        res_a = run_actions()
+        print(f"DiCE check: {res_a['dice_check']}")
+        print("Report written to reports/phase3_examples.md")
+        return 0
+    if args.command == "recommend":
+        from retainiq.actions.recommend import recommend_actions
+
+        print(json.dumps(recommend_actions(args.customer_id, args.k), indent=2))
         return 0
     res_eval = evaluate()
     print(json.dumps(res_eval, indent=2) if args.json else format_eval(res_eval))
