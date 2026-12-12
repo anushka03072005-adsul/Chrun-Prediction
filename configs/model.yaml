@@ -1,0 +1,49 @@
+# Model configuration for the risk layer (Phase 1).
+seed: 42
+
+data:
+  raw_path: data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+  split_path: data/processed/split_indices.json
+  id_column: customerID
+  target: Churn
+  test_size: 0.2
+
+features:
+  numeric: [tenure, MonthlyCharges, TotalCharges]
+  binary_numeric: [SeniorCitizen]
+  nominal:
+    - gender
+    - Partner
+    - Dependents
+    - PhoneService
+    - MultipleLines
+    - InternetService
+    - OnlineSecurity
+    - OnlineBackup
+    - DeviceProtection
+    - TechSupport
+    - StreamingTV
+    - StreamingMovies
+    - Contract
+    - PaperlessBilling
+    - PaymentMethod
+  engineered: [n_addon_services, charges_per_tenure_month, contract_months, is_auto_payment]
+
+cv:
+  n_splits: 5
+
+tuning:
+  n_trials: 50
+  top_k_models: 2
+
+calibration:
+  methods: [isotonic, sigmoid]
+  cv: 5
+
+artifacts:
+  model_path: models/risk_pipeline.joblib
+  metadata_path: models/risk_metadata.json
+  reports_dir: reports
+  mlflow_db: mlflow.db
+  mlflow_artifacts: mlruns
+  mlflow_experiment: retainiq-risk

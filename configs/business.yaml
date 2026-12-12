@@ -1,0 +1,13 @@
+# ---------------------------------------------------------------------------
+# BUSINESS ASSUMPTIONS - NOT REAL DATA.
+# These values are illustrative placeholders chosen for the portfolio project.
+# Every result that depends on them must say so; later phases run a
+# sensitivity analysis over them.
+# ---------------------------------------------------------------------------
+currency: INR
+
+# Phase 1 - decision threshold.
+# Expected cost of a decision = FN * cost_missed_churner + FP * cost_unnecessary_offer
+threshold:
+  cost_missed_churner: 5000      # ASSUMPTION: revenue lost when a churner gets no offer
+  cost_unnecessary_offer: 800    # ASSUMPTION: cost of an offer sent to a customer who would stay
