@@ -7,7 +7,7 @@ retention team, on the IBM Telco Customer Churn dataset (7,043 customers):
 |--------|----------------------------------|--------|
 | Risk   | **Who** will churn?              | Phase 1 — done |
 | Timing | **When** will they churn?        | Phase 2 — done |
-| Action | **What change** would keep them? | Phase 3 — TBD |
+| Action | **What change** would keep them? | Phase 3 — done |
 | Budget | **Who is worth saving**?         | Phase 4 — TBD |
 | Agent  | Ask in plain English             | Phase 6 — TBD |
 
@@ -44,6 +44,18 @@ on the same held-out test set. Details, proportional-hazards check and example o
 `customer_outlook(customer_id)` gives P(churn within 3 / 6 / 12 months | current tenure) and a
 24-month expected revenue (CLV, monthly discount rate 0.01 — an assumption in `business.yaml`).
 
+**Next-best-action (Phase 3)** — `recommend_actions(customer_id, k=3)` searches every
+combination of catalogue actions (contract upgrade, free TechSupport / OnlineSecurity, auto-pay
+incentive, discount) and ranks them by `(risk_before − risk_after) × CLV − cost`, with SHAP
+explanations per customer. Immutable attributes (gender, SeniorCitizen, Partner, Dependents,
+tenure) are locked. Examples and checks: [`reports/phase3_examples.md`](reports/phase3_examples.md).
+
+- Biggest risk driver (mean |SHAP|, test set): `Contract` 0.792, then `tenure` 0.342.
+- 895 of 1,409 test customers have a plan with positive expected net value; the most common
+  best plan is `contract_two_year + add_online_security + auto_payment`.
+- DiCE counterfactuals (restricted to the catalogue) never changed a locked feature and never
+  beat the exhaustive search; their best plans reached 77% of the optimal net value on average.
+
 > **Business assumptions.** Costs used for the decision threshold (and, later, offer costs and
 > acceptance rates) are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
 > not real company data. Results that depend on them change if they change.
@@ -63,12 +75,14 @@ on the same held-out test set. Details, proportional-hazards check and example o
 ```bash
 # Python 3.11, uv (https://docs.astral.sh/uv/)
 uv venv --python 3.11 .venv
-uv pip install -e ".[dev,survival]"
+uv pip install -e ".[dev,survival,actions]"
 # put WA_Fn-UseC_-Telco-Customer-Churn.csv in data/raw/
 retainiq train        # CV comparison, Optuna tuning, calibration, threshold, reports, MLflow
 retainiq evaluate     # re-score the saved model on the shared held-out test set
 retainiq survival     # Phase 2: Kaplan-Meier, Cox PH, Random Survival Forest, outlook/CLV
 retainiq outlook 7590-VHVEG   # churn outlook and CLV for one customer
+retainiq actions      # Phase 3: SHAP, recommendations, DiCE sanity check, report
+retainiq recommend 7590-VHVEG # top-3 retention actions for one customer
 pytest -m "not slow"  # fast tests; `pytest` runs the end-to-end training smoke test too
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
