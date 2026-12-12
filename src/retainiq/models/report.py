@@ -119,7 +119,8 @@ def write_phase1_report(result: TrainResult, path: Path) -> Path:
         "",
         "Costs are **business assumptions** from `configs/business.yaml`, not real data:",
         f"missed churner = {thr['cost_missed_churner']:,.0f}, unnecessary offer = "
-        f"{thr['cost_unnecessary_offer']:,.0f} (INR).",
+        f"{thr['cost_unnecessary_offer']:,.0f} (currency units, same scale as MonthlyCharges; "
+        "only their ratio affects the threshold).",
         "",
         f"- Threshold chosen on out-of-fold training probabilities: **{thr['threshold']:.2f}** "
         f"(out-of-fold recall {thr['oof_recall']:.3f}, precision {thr['oof_precision']:.3f}).",
@@ -129,7 +130,7 @@ def write_phase1_report(result: TrainResult, path: Path) -> Path:
         f"Final model: `{fin['candidate']}` tuned, {fin['calibration']} calibration, "
         f"{fin['n_features']} input features after encoding. MLflow run `{fin['mlflow_run_id']}`.",
         "",
-        _row(["Threshold"] + [LABELS[m] for m in METRICS] + ["Expected cost (INR)"]),
+        _row(["Threshold"] + [LABELS[m] for m in METRICS] + ["Expected cost"]),
         _row(["---"] * (len(METRICS) + 2)),
         _row(
             [f"{t['threshold']:.2f} (cost-based)"]

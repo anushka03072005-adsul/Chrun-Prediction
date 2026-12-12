@@ -4,10 +4,12 @@
 # Every result that depends on them must say so; later phases run a
 # sensitivity analysis over them.
 # ---------------------------------------------------------------------------
-currency: INR
+# One money unit everywhere: the dataset's own currency units (the scale of MonthlyCharges).
+currency: currency units (same scale as MonthlyCharges)
 
 # Phase 1 - decision threshold.
 # Expected cost of a decision = FN * cost_missed_churner + FP * cost_unnecessary_offer
+# Only the ratio of the two costs affects the chosen threshold.
 threshold:
   cost_missed_churner: 5000      # ASSUMPTION: revenue lost when a churner gets no offer
   cost_unnecessary_offer: 800    # ASSUMPTION: cost of an offer sent to a customer who would stay

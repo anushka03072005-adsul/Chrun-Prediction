@@ -47,7 +47,7 @@ Chosen: **isotonic** (lowest out-of-fold Brier). Only the chosen variant is scor
 ## Decision threshold (cost-based)
 
 Costs are **business assumptions** from `configs/business.yaml`, not real data:
-missed churner = 5,000, unnecessary offer = 800 (INR).
+missed churner = 5,000, unnecessary offer = 800 (currency units, same scale as MonthlyCharges; only their ratio affects the threshold).
 
 - Threshold chosen on out-of-fold training probabilities: **0.17** (out-of-fold recall 0.891, precision 0.465).
 
@@ -55,7 +55,7 @@ missed churner = 5,000, unnecessary offer = 800 (INR).
 
 Final model: `xgb_weighted` tuned, isotonic calibration, 49 input features after encoding. MLflow run `cd3299fae4c04e09a8e03768e2b02f51`.
 
-| Threshold | PR-AUC | ROC-AUC | F1 | Recall | Precision | Brier | Expected cost (INR) |
+| Threshold | PR-AUC | ROC-AUC | F1 | Recall | Precision | Brier | Expected cost |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.17 (cost-based) | 0.663 | 0.849 | 0.608 | 0.880 | 0.464 | 0.135 | 529,000 |
 | 0.50 | 0.663 | 0.849 | 0.596 | 0.535 | 0.673 | 0.135 | 947,600 |
