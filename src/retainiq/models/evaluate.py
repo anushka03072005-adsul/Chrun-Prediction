@@ -41,7 +41,7 @@ def cross_validate_pipeline(
     X: pd.DataFrame,
     y: pd.Series,
     cv: StratifiedKFold,
-    n_jobs: int = -1,
+    n_jobs: int = 1,
 ) -> dict[str, NDArray[Any]]:
     """Cross-validate the *whole, unfitted* pipeline.
 

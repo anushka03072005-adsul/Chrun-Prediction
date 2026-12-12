@@ -97,6 +97,7 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
     cfg = load_model_config(config_dir)
     biz = load_business_config(config_dir)
     seed: int = int(cfg["seed"])
+    n_jobs: int = int(cfg.get("n_jobs", 1))
     feature_cfg: dict[str, Any] = cfg["features"]
     n_trials = int(n_trials if n_trials is not None else cfg["tuning"]["n_trials"])
     art = cfg["artifacts"]
@@ -141,7 +142,8 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
         for cand in CANDIDATES:
             log.info("CV %s", cand.name)
             pipe = build_pipeline(feature_cfg, cand.family, cand.imbalance, seed, pos_weight)
-            summary = summarise_folds(cross_validate_pipeline(pipe, X_train, y_train, cv))
+            folds = cross_validate_pipeline(pipe, X_train, y_train, cv, n_jobs=n_jobs)
+            summary = summarise_folds(folds)
             summaries[cand.name] = summary
             result.cv_rows.append({"model": cand.name, "stage": "default", **summary})
             with mlflow.start_run(run_name=f"cv_{cand.name}", nested=True):
@@ -178,11 +180,13 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
                     pos_weight,
                     n_trials,
                     on_trial=_log_trial,
+                    n_jobs=n_jobs,
                 )
                 pipe = build_pipeline(
                     feature_cfg, cand.family, cand.imbalance, seed, pos_weight, study.best_params
                 )
-                summary = summarise_folds(cross_validate_pipeline(pipe, X_train, y_train, cv))
+                folds = cross_validate_pipeline(pipe, X_train, y_train, cv, n_jobs=n_jobs)
+                summary = summarise_folds(folds)
                 mlflow.log_params({f"best_{k}": v for k, v in study.best_params.items()})
                 _log_metrics("tuned_cv_", summary)
             tuned.append((cand, study.best_params, summary))
@@ -204,7 +208,7 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
 
         # 3. Calibration: compare out-of-fold Brier score before vs after.
         oof_raw = cross_val_predict(
-            clone(base), X_train, y_train, cv=cv, method="predict_proba", n_jobs=-1
+            clone(base), X_train, y_train, cv=cv, method="predict_proba", n_jobs=n_jobs
         )[:, 1]
         cal_results: dict[str, Any] = {
             "uncalibrated": {"oof_brier": classification_metrics(y_train, oof_raw, 0.5)["brier"]}
@@ -215,7 +219,7 @@ def train(n_trials: int | None = None, config_dir: Path | None = None) -> TrainR
                 clone(base), method=method, cv=make_cv(int(cfg["calibration"]["cv"]), seed)
             )
             oof = cross_val_predict(
-                cal, X_train, y_train, cv=cv, method="predict_proba", n_jobs=-1
+                cal, X_train, y_train, cv=cv, method="predict_proba", n_jobs=n_jobs
             )[:, 1]
             oof_by_method[method] = oof
             cal_results[method] = {"oof_brier": classification_metrics(y_train, oof, 0.5)["brier"]}

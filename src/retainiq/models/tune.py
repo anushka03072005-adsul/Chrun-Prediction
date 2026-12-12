@@ -59,6 +59,7 @@ def tune_candidate(
     pos_weight: float,
     n_trials: int,
     on_trial: Callable[[optuna.Study, optuna.trial.FrozenTrial], None] | None = None,
+    n_jobs: int = 1,
 ) -> optuna.Study:
     """Run a seeded TPE study maximising mean CV PR-AUC for ``candidate``."""
 
@@ -67,7 +68,7 @@ def tune_candidate(
         pipe = build_pipeline(
             feature_cfg, candidate.family, candidate.imbalance, seed, pos_weight, params
         )
-        scores = cross_val_score(pipe, X, y, cv=cv, scoring="average_precision", n_jobs=-1)
+        scores = cross_val_score(pipe, X, y, cv=cv, scoring="average_precision", n_jobs=n_jobs)
         trial.set_user_attr("pr_auc_std", float(np.std(scores)))
         return float(np.mean(scores))
 

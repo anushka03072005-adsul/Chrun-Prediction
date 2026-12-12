@@ -1,6 +1,10 @@
 # Model configuration for the risk layer (Phase 1).
 seed: 42
 
+# Parallel CV workers. Each worker loads its own copy of the ML libraries, so keep this
+# small on machines with little RAM. Results do not depend on it.
+n_jobs: 2
+
 data:
   raw_path: data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
   split_path: data/processed/split_indices.json
