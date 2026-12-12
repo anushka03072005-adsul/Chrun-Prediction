@@ -10,6 +10,7 @@ For customer ``i`` and plan ``a`` (a combination of catalogue actions):
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -42,6 +43,38 @@ def score_all(engine: RecommendEngine, customer_ids: list[str]) -> pd.DataFrame:
             )
         )
     return pd.concat(frames, ignore_index=True)
+
+
+def score_all_cached(
+    engine: RecommendEngine,
+    customer_ids: list[str],
+    cache_path: Path,
+    key: str,
+    chunk: int = 50,
+) -> pd.DataFrame:
+    """:func:`score_all` with a resumable on-disk checkpoint.
+
+    Scores are appended to ``cache_path`` (CSV) every ``chunk`` customers, alongside a sidecar
+    ``.key`` file. If the key (built from the model versions and catalogue) matches, already
+    scored customers are skipped, so an interrupted run resumes instead of starting over.
+    """
+    key_path = cache_path.with_suffix(".key")
+    done: set[str] = set()
+    if cache_path.exists() and key_path.exists() and key_path.read_text(encoding="utf-8") == key:
+        done = set(pd.read_csv(cache_path, usecols=["customer_id"])["customer_id"].astype(str))
+    else:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.unlink(missing_ok=True)
+        key_path.write_text(key, encoding="utf-8")
+    todo = [c for c in customer_ids if c not in done]
+    for start in range(0, len(todo), chunk):
+        part = score_all(engine, todo[start : start + chunk])
+        part = part.assign(groups=part["groups"].map("|".join))
+        part.to_csv(cache_path, mode="a", header=not cache_path.exists(), index=False)
+    full = pd.read_csv(cache_path, dtype={"customer_id": str})
+    full = full[full["customer_id"].isin(set(customer_ids))].reset_index(drop=True)
+    full["groups"] = full["groups"].map(lambda g: tuple(str(g).split("|")))
+    return full
 
 
 def plan_acceptance(groups: tuple[str, ...], rates: dict[str, float]) -> float:

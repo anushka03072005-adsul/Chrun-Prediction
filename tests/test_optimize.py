@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -114,3 +116,40 @@ def test_pareto_prune_drops_dominated() -> None:
     opts = _opts([("A", 5, 10), ("A", 8, 9), ("A", 10, 14)])  # (8,9) costs more, saves less
     kept = pareto_prune(opts)
     assert sorted(kept["cost"]) == [5, 10]
+
+
+def test_score_all_cached_resumes(tmp_path: Path) -> None:
+    """Interrupted scoring resumes from the checkpoint; a new key invalidates it."""
+    from retainiq.optimize import options as opt_mod
+
+    calls: list[list[str]] = []
+
+    def fake_score_all(engine: object, ids: list[str]) -> pd.DataFrame:
+        calls.append(list(ids))
+        return pd.DataFrame(
+            {
+                "customer_id": ids,
+                "action": ["discount_10"] * len(ids),
+                "groups": [("discount",)] * len(ids),
+                "base_cost": 10.0,
+                "risk_before": 0.5,
+                "risk_reduction": 0.1,
+                "clv": 100.0,
+            }
+        )
+
+    orig = opt_mod.score_all
+    opt_mod.score_all = fake_score_all  # type: ignore[assignment]
+    try:
+        path = tmp_path / "scored.csv"
+        first = opt_mod.score_all_cached(None, ["a", "b", "c"], path, "k1", chunk=2)  # type: ignore[arg-type]
+        assert calls == [["a", "b"], ["c"]]
+        again = opt_mod.score_all_cached(None, ["a", "b", "c", "d"], path, "k1", chunk=2)  # type: ignore[arg-type]
+        assert calls[-1] == ["d"]  # only the new customer is scored
+        assert list(again["customer_id"]) == ["a", "b", "c", "d"]
+        assert again["groups"].iloc[0] == ("discount",)
+        assert len(first) == 3
+        opt_mod.score_all_cached(None, ["a"], path, "k2", chunk=2)  # type: ignore[arg-type]
+        assert calls[-1] == ["a"]  # key changed -> cache rebuilt
+    finally:
+        opt_mod.score_all = orig

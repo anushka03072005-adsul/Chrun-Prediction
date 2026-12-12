@@ -6,6 +6,7 @@ survival and campaign assumptions, not an observed outcome (the data has no inte
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from datetime import UTC, datetime
@@ -23,7 +24,7 @@ from retainiq.models.train import setup_mlflow
 from retainiq.optimize.options import (
     best_option_per_customer,
     make_options,
-    score_all,
+    score_all_cached,
     summarise_selection,
 )
 from retainiq.optimize.plots import plot_backtest
@@ -94,7 +95,16 @@ def run_backtest() -> dict[str, Any]:
     risk = pd.Series(engine.risk(X_test), index=X_test.index)
     at_risk = [str(c) for c in risk[risk >= threshold].index]
     log.info("Scoring plans for %d at-risk test customers", len(at_risk))
-    scored = score_all(engine, at_risk)
+    surv_meta = json.loads(
+        resolve(cfg["survival"]["artifacts"]["metadata_path"]).read_text(encoding="utf-8")
+    )
+    catalogue_hash = hashlib.sha256(
+        json.dumps(biz["actions"], sort_keys=True).encode("utf-8")
+    ).hexdigest()[:16]
+    cache_key = f"{risk_meta['mlflow_run_id']}|{surv_meta['mlflow_run_id']}|{catalogue_hash}"
+    scored = score_all_cached(
+        engine, at_risk, resolve("data/processed/phase4_scored_plans.csv"), cache_key
+    )
 
     acceptance = {str(k): float(v) for k, v in camp["acceptance"].items()}
     base_opts = make_options(scored, acceptance)
