@@ -6,7 +6,7 @@ retention team, on the IBM Telco Customer Churn dataset (7,043 customers):
 | Layer  | Question                         | Status |
 |--------|----------------------------------|--------|
 | Risk   | **Who** will churn?              | Phase 1 — done |
-| Timing | **When** will they churn?        | Phase 2 — TBD |
+| Timing | **When** will they churn?        | Phase 2 — done |
 | Action | **What change** would keep them? | Phase 3 — TBD |
 | Budget | **Who is worth saving**?         | Phase 4 — TBD |
 | Agent  | Ask in plain English             | Phase 6 — TBD |
@@ -31,6 +31,19 @@ details: [`reports/phase1_metrics.md`](reports/phase1_metrics.md).
 
 The threshold minimises expected cost under the *assumed* costs in `configs/business.yaml`.
 
+**Timing and value (Phase 2)** — survival models with `tenure` as duration and `Churn` as event,
+on the same held-out test set. Details, proportional-hazards check and example outlooks:
+[`reports/phase2_metrics.md`](reports/phase2_metrics.md).
+
+| Model (test set) | C-index (Harrell) | Integrated Brier |
+|---|---|---|
+| Kaplan-Meier, no covariates | — | 0.183 |
+| **Cox PH** (used for outlooks, chosen by CV) | **0.855** | **0.084** |
+| Random Survival Forest | 0.838 | 0.096 |
+
+`customer_outlook(customer_id)` gives P(churn within 3 / 6 / 12 months | current tenure) and a
+24-month expected revenue (CLV, monthly discount rate 0.01 — an assumption in `business.yaml`).
+
 > **Business assumptions.** Costs used for the decision threshold (and, later, offer costs and
 > acceptance rates) are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
 > not real company data. Results that depend on them change if they change.
@@ -50,10 +63,12 @@ The threshold minimises expected cost under the *assumed* costs in `configs/busi
 ```bash
 # Python 3.11, uv (https://docs.astral.sh/uv/)
 uv venv --python 3.11 .venv
-uv pip install -e ".[dev]"
+uv pip install -e ".[dev,survival]"
 # put WA_Fn-UseC_-Telco-Customer-Churn.csv in data/raw/
 retainiq train        # CV comparison, Optuna tuning, calibration, threshold, reports, MLflow
 retainiq evaluate     # re-score the saved model on the shared held-out test set
+retainiq survival     # Phase 2: Kaplan-Meier, Cox PH, Random Survival Forest, outlook/CLV
+retainiq outlook 7590-VHVEG   # churn outlook and CLV for one customer
 pytest -m "not slow"  # fast tests; `pytest` runs the end-to-end training smoke test too
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
