@@ -1,0 +1,92 @@
+# Local stack: Postgres, Redis, migrations, API and Celery worker.
+#   docker compose up --build
+# Test services only (used by the API tests, on separate ports, data in memory):
+#   docker compose --profile test up -d postgres-test redis-test
+# Models are mounted read-only from ./models (trained with `retainiq train` and `retainiq survival`).
+# Demo data (held-out test split): docker compose run --rm api python -m app.seed
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: retainiq-backend:latest
+  environment:
+    DATABASE_URL: postgresql+psycopg://retainiq:retainiq@postgres:5432/retainiq
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - ./models:/app/models:ro
+    - ./data:/app/data:ro   # only needed by `python -m app.seed`
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retainiq
+      POSTGRES_PASSWORD: retainiq
+      POSTGRES_DB: retainiq
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retainiq -d retainiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *backend
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=info", "--concurrency=1"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  postgres-test:
+    profiles: ["test"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retainiq
+      POSTGRES_PASSWORD: retainiq
+      POSTGRES_DB: retainiq_test
+    ports: ["5433:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retainiq -d retainiq_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis-test:
+    profiles: ["test"]
+    image: redis:7-alpine
+    ports: ["6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

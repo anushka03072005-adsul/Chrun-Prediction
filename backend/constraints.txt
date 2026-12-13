@@ -1,0 +1,15 @@
+# Versions the saved models were trained and pickled with (from the training environment).
+# The API image must match them, or joblib-loaded models may fail or change behaviour.
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.17.1
+scikit-learn==1.6.1
+imbalanced-learn==0.14.2
+xgboost==3.2.0
+lightgbm==4.7.0
+lifelines==0.30.3
+scikit-survival==0.26.0
+shap==0.51.0
+ortools==9.15.6755
+pandera==0.36.0
+joblib==1.6.0
