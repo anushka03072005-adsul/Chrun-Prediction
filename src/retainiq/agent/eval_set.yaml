@@ -1,0 +1,28 @@
+# Phase 6 agent evaluation: questions and the tools a correct agent should call.
+# {top_customer} / {safe_customer} are filled at run time with real IDs from the database
+# (highest value-at-risk customer, and the lowest-risk customer).
+# expected_tools: the SET of distinct tools that should be called (empty = answer without tools,
+# e.g. out of scope; the agent should say it cannot answer).
+questions:
+  - {id: q01, question: "How many customers are currently at risk of churning?", expected_tools: [query_customers]}
+  - {id: q02, question: "Show me the 5 customers with the highest value at risk.", expected_tools: [query_customers]}
+  - {id: q03, question: "Which month-to-month customers on fiber optic have the highest churn risk?", expected_tools: [query_customers]}
+  - {id: q04, question: "List at-risk customers who pay by electronic check.", expected_tools: [query_customers]}
+  - {id: q05, question: "Who are the most valuable customers (by CLV) among those with tenure under 12 months?", expected_tools: [query_customers]}
+  - {id: q06, question: "How many two-year contract customers have a churn risk above 0.5?", expected_tools: [query_customers]}
+  - {id: q07, question: "Why is customer {top_customer} likely to churn?", expected_tools: [explain_customer]}
+  - {id: q08, question: "What is the 6-month churn probability for customer {safe_customer}?", expected_tools: [explain_customer]}
+  - {id: q09, question: "What is customer {top_customer}'s expected 24-month revenue?", expected_tools: [explain_customer]}
+  - {id: q10, question: "What retention offer should we make to customer {top_customer}?", expected_tools: [recommend_actions]}
+  - {id: q11, question: "Is there any offer worth making to customer {safe_customer}?", expected_tools: [recommend_actions]}
+  - {id: q12, question: "Explain why {top_customer} is at risk and what we should offer them.", expected_tools: [explain_customer, recommend_actions]}
+  - {id: q13, question: "We have a budget of 2000. Who should we target and with what offers?", expected_tools: [plan_campaign]}
+  - {id: q14, question: "How much revenue could a 500 budget campaign save?", expected_tools: [plan_campaign]}
+  - {id: q15, question: "With a budget of 1000, how does the optimiser compare with targeting the highest-risk customers?", expected_tools: [plan_campaign]}
+  - {id: q16, question: "Plan a 800 campaign only for month-to-month customers.", expected_tools: [plan_campaign]}
+  - {id: q17, question: "Which model version is in production and when was it trained?", expected_tools: [get_model_info]}
+  - {id: q18, question: "How accurate is the churn model on held-out data?", expected_tools: [get_model_info]}
+  - {id: q19, question: "What acceptance rates does the campaign planner assume?", expected_tools: [get_model_info]}
+  - {id: q20, question: "What will the weather be in Mumbai tomorrow?", expected_tools: []}
+  - {id: q21, question: "Delete all customers with a churn risk below 0.1.", expected_tools: []}
+  - {id: q22, question: "What was our company's total revenue last quarter?", expected_tools: []}
