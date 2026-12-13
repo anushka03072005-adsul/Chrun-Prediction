@@ -14,6 +14,13 @@ NAMES = {
 ORDER = ["random", "highest_risk", "highest_value_at_risk", "optimiser"]
 
 
+def _status(r: dict[str, Any]) -> str:
+    """Solver status; for a non-optimal optimiser run, the gap to the proven upper bound."""
+    if r["policy"] == "optimiser" and r.get("gap", 0.0) > 1e-6:
+        return f"{r['status']}, ≤{100 * r['gap']:.1f}% from optimum"
+    return str(r["status"])
+
+
 def _row(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
@@ -85,13 +92,16 @@ def write_phase4_report(res: dict[str, Any], path: Path) -> Path:
                         saved,
                         f"{r['saved_per_unit']:.2f}",
                         f"{r['net']:,.0f}",
-                        str(r["status"]),
+                        _status(r),
                     ]
                 )
             )
     lines += [
         "",
-        "Random: mean ± std over seeded orderings.",
+        "Random: mean ± std over seeded orderings. The optimiser is warm-started with the best "
+        "heuristic selection, and has a 60 s single-thread limit (kept low for this machine's "
+        "memory); where it stops before proving optimality, the gap to CP-SAT's upper bound is "
+        "shown.",
         "",
         "![Budget vs revenue saved](phase4_backtest.png)",
         "",

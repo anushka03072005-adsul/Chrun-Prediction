@@ -62,6 +62,7 @@ def evaluate_policies(
                 row["status"] = info.get("status", "greedy")
                 if policy == "optimiser":
                     row["bound"] = info.get("bound", row["saved"])
+                    row["gap"] = info.get("gap", 0.0)
             rows.append({"policy": policy, "budget": budget, **row})
     return pd.DataFrame(rows)
 

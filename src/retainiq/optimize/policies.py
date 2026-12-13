@@ -61,6 +61,18 @@ def run_policy(
             time_limit=float(cfg.get("time_limit_seconds", 60)),
             workers=int(cfg.get("workers", 1)),
             seed=seed,
+            hint=heuristic_hint(options, budget),
         )
     best = best_option_per_customer(options)
     return greedy_fill(best, ranking(best, policy, seed), budget), {}
+
+
+def heuristic_hint(options: pd.DataFrame, budget: float) -> set[tuple[str, str]]:
+    """Warm start for the optimiser: the deterministic heuristic selection saving the most."""
+    best = best_option_per_customer(options)
+    sels = [
+        greedy_fill(best, ranking(best, p), budget)
+        for p in ("highest_risk", "highest_value_at_risk")
+    ]
+    top = max(sels, key=lambda s: float(s["value"].sum()) if len(s) else 0.0)
+    return set(zip(top["customer_id"].astype(str), top["action"].astype(str), strict=True))

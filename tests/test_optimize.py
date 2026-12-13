@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -153,3 +154,32 @@ def test_score_all_cached_resumes(tmp_path: Path) -> None:
         assert calls[-1] == ["a"]  # key changed -> cache rebuilt
     finally:
         opt_mod.score_all = orig
+
+
+def test_mckp_never_worse_than_hint() -> None:
+    """A warm-start hint is kept when the solver is stopped before improving on it."""
+    from retainiq.optimize.knapsack import solve_mckp
+
+    rng = np.random.default_rng(42)
+    n = 300
+    opts = pd.DataFrame(
+        {
+            "customer_id": [f"c{i // 3}" for i in range(n)],
+            "action": [f"a{i % 3}" for i in range(n)],
+            "cost": rng.uniform(5, 50, n).round(2),
+            "value": rng.uniform(1, 120, n).round(2),
+        }
+    )
+    first = opts.groupby("customer_id").head(1)
+    budget = float(first["cost"].sum()) * 0.6
+    taken, spent = [], 0.0
+    for _, r in first.iterrows():
+        if spent + r["cost"] <= budget:
+            taken.append((r["customer_id"], r["action"]))
+            spent += r["cost"]
+    keys = list(zip(opts["customer_id"], opts["action"], strict=True))
+    hint_value = float(opts["value"][[k in set(taken) for k in keys]].sum())
+    sel, info = solve_mckp(opts, budget, time_limit=0.01, hint=set(taken))
+    assert float(sel["value"].sum()) >= hint_value - 1e-9
+    assert float(sel["cost"].sum()) <= budget + 1e-9
+    assert 0.0 <= info["gap"] <= 1.0
