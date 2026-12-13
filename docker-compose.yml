@@ -13,6 +13,9 @@ x-backend: &backend
   environment:
     DATABASE_URL: postgresql+psycopg://retainiq:retainiq@postgres:5432/retainiq
     REDIS_URL: redis://redis:6379/0
+  env_file:
+    - path: .env   # GROQ_API_KEY for the agent; optional, never committed
+      required: false
   volumes:
     - ./models:/app/models:ro
     - ./data:/app/data:ro   # only needed by `python -m app.seed`

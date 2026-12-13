@@ -152,3 +152,8 @@ def test_migrations_match_models(db_url: str) -> None:
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("sqlalchemy.url", db_url)
     command.check(cfg)
+
+
+def test_customer_filter_rejects_unknown_category(client: Any) -> None:
+    r = client.get("/customers", params={"contract": "Weekly"})
+    assert r.status_code == 422 and r.json()["detail"][0]["field"] == "contract"

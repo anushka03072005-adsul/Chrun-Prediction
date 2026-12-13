@@ -8,6 +8,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 YesNo = Literal["Yes", "No"]
+ContractType = Literal["Month-to-month", "One year", "Two year"]
+InternetType = Literal["DSL", "Fiber optic", "No"]
+PaymentType = Literal[
+    "Electronic check",
+    "Mailed check",
+    "Bank transfer (automatic)",
+    "Credit card (automatic)",
+]
 Addon = Literal["Yes", "No", "No internet service"]
 INTERNET_ADDONS = (
     "OnlineSecurity",
@@ -200,9 +208,9 @@ class CustomerFilters(BaseModel):
     risk_min: float | None = Field(default=None, ge=0, le=1)
     risk_max: float | None = Field(default=None, ge=0, le=1)
     at_risk: bool | None = None
-    contract: str | None = None
-    internet_service: str | None = None
-    payment_method: str | None = None
+    contract: ContractType | None = None
+    internet_service: InternetType | None = None
+    payment_method: PaymentType | None = None
     tenure_max: int | None = Field(default=None, ge=0)
     batch_id: str | None = None
 

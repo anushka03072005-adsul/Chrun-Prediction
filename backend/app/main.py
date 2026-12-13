@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.logging_setup import RequestIdMiddleware, configure_logging, request_id_var
-from app.routers import batch, campaigns, customers, meta, score
+from app.routers import agent, batch, campaigns, customers, meta, score
 from app.settings import Settings
 from retainiq.service import ScoringService
 
@@ -29,6 +29,7 @@ def create_app(
     settings: Settings | None = None,
     service: ScoringService | None = None,
     enqueue: Callable[[str], Any] | None = None,
+    agent_client: Any | None = None,
 ) -> FastAPI:
     """Build the app. Models are loaded once at startup unless ``service`` is given."""
     settings = settings or Settings.from_env()
@@ -57,6 +58,7 @@ def create_app(
     )
     app.state.settings = settings
     app.state.enqueue = enqueue or _celery_enqueue
+    app.state.agent_client = agent_client
     app.add_middleware(RequestIdMiddleware)
 
     @app.exception_handler(RequestValidationError)
@@ -74,7 +76,7 @@ def create_app(
             content=jsonable({"detail": errors, "request_id": request_id_var.get()}),
         )
 
-    for module in (score, batch, customers, campaigns, meta):
+    for module in (score, batch, customers, campaigns, meta, agent):
         app.include_router(module.router)
     return app
 
