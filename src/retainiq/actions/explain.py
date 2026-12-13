@@ -80,26 +80,34 @@ class RiskExplainer:
 
     def explain_row(self, X_row: pd.DataFrame, top: int = 5) -> list[dict[str, Any]]:
         """Top drivers for one customer: feature, its value, SHAP contribution and direction."""
-        g = self.grouped(self.shap_values(X_row)).iloc[0]
-        order = g.abs().sort_values(ascending=False).index[:top]
-        row = X_row.iloc[0]
-        out: list[dict[str, Any]] = []
-        for feat in order:
-            value = row[feat] if feat in row.index else _engineered_value(feat, X_row, self)
-            out.append(
-                {
-                    "feature": str(feat),
-                    "value": _fmt(value),
-                    "shap": float(g[feat]),
-                    "direction": "raises risk" if g[feat] > 0 else "lowers risk",
-                }
-            )
+        return self.explain_frame(X_row, top)[0]
+
+    def explain_frame(self, X: pd.DataFrame, top: int = 5) -> list[list[dict[str, Any]]]:
+        """Top drivers for every row of ``X`` (one SHAP pass for the whole frame)."""
+        grouped = self.grouped(self.shap_values(X))
+        engineered = self.pipelines[0].named_steps["engineer"].transform(X)
+        out: list[list[dict[str, Any]]] = []
+        for i in range(len(X)):
+            g = grouped.iloc[i]
+            row = X.iloc[i]
+            drivers: list[dict[str, Any]] = []
+            for feat in g.abs().sort_values(ascending=False).index[:top]:
+                if feat in row.index:
+                    value = row[feat]
+                elif feat in engineered.columns:
+                    value = engineered[feat].iloc[i]
+                else:
+                    value = ""
+                drivers.append(
+                    {
+                        "feature": str(feat),
+                        "value": _fmt(value),
+                        "shap": float(g[feat]),
+                        "direction": "raises risk" if g[feat] > 0 else "lowers risk",
+                    }
+                )
+            out.append(drivers)
         return out
-
-
-def _engineered_value(feat: str, X_row: pd.DataFrame, ex: RiskExplainer) -> Any:
-    engineered = ex.pipelines[0].named_steps["engineer"].transform(X_row)
-    return engineered[feat].iloc[0] if feat in engineered.columns else ""
 
 
 def _fmt(value: Any) -> str:
