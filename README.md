@@ -8,7 +8,7 @@ retention team, on the IBM Telco Customer Churn dataset (7,043 customers):
 | Risk   | **Who** will churn?              | Phase 1 — done |
 | Timing | **When** will they churn?        | Phase 2 — done |
 | Action | **What change** would keep them? | Phase 3 — done |
-| Budget | **Who is worth saving**?         | Phase 4 — TBD |
+| Budget | **Who is worth saving**?         | Phase 4 — done |
 | Agent  | Ask in plain English             | Phase 6 — TBD |
 
 See [`PLAN.md`](PLAN.md) for the full build plan.
@@ -56,8 +56,31 @@ tenure) are locked. Examples and checks: [`reports/phase3_examples.md`](reports/
 - DiCE counterfactuals (restricted to the catalogue) never changed a locked feature and never
   beat the exhaustive search; their best plans reached 77% of the optimal net value on average.
 
-> **Business assumptions.** Costs used for the decision threshold (and, later, offer costs and
-> acceptance rates) are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
+**Budget optimiser (Phase 4)** — given a campaign budget, a multiple-choice knapsack (OR-Tools
+CP-SAT) picks which at-risk customers to contact *and* which plan to offer each, maximising
+expected revenue saved = risk reduction × CLV × acceptance rate. Back-test on the 709 at-risk
+customers of the held-out test set: [`reports/phase4_backtest.md`](reports/phase4_backtest.md).
+
+| Budget (share of full) | Random | Highest churn risk | Highest value-at-risk | **Optimiser** |
+|---|---|---|---|---|
+| 913 (5%) | 2,019 | 2,233 | 2,783 | **5,457** |
+| 3,651 (20%) | 7,936 | 9,811 | 9,893 | **15,307** |
+| 9,126 (50%) | 19,915 | 20,561 | 22,239 | **27,658** |
+
+Expected revenue saved, dataset currency units. The optimiser beats the best ranking heuristic
+by +96% at a 5% budget, +55% at 20% and +24% at 50%. It wins by spreading money over many cheap,
+high-value offers: at the 5% budget it reaches 79 customers, while the ranking policies reach
+14–16 with their single best (often expensive) bundle. Across the ±50% acceptance-rate × cost sensitivity grid it keeps an advantage
+of at least +10.2% over the best ranking heuristic.
+
+![Revenue saved by policy](reports/phase4_backtest.png)
+
+> **These results depend on the assumptions in [`configs/business.yaml`](configs/business.yaml)**
+> (offer costs and acceptance rates) and on model predictions: they are model-based
+> expectations, not observed campaign outcomes — the dataset contains no interventions.
+
+> **Business assumptions.** Costs used for the decision threshold , offer costs and
+> acceptance rates are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
 > not real company data. Results that depend on them change if they change.
 
 ## What was wrong with the legacy notebook (and is fixed here)
@@ -75,7 +98,7 @@ tenure) are locked. Examples and checks: [`reports/phase3_examples.md`](reports/
 ```bash
 # Python 3.11, uv (https://docs.astral.sh/uv/)
 uv venv --python 3.11 .venv
-uv pip install -e ".[dev,survival,actions]"
+uv pip install -e ".[dev,survival,actions,optimize]"
 # put WA_Fn-UseC_-Telco-Customer-Churn.csv in data/raw/
 retainiq train        # CV comparison, Optuna tuning, calibration, threshold, reports, MLflow
 retainiq evaluate     # re-score the saved model on the shared held-out test set
@@ -83,6 +106,7 @@ retainiq survival     # Phase 2: Kaplan-Meier, Cox PH, Random Survival Forest, o
 retainiq outlook 7590-VHVEG   # churn outlook and CLV for one customer
 retainiq actions      # Phase 3: SHAP, recommendations, DiCE sanity check, report
 retainiq recommend 7590-VHVEG # top-3 retention actions for one customer
+retainiq backtest     # Phase 4: budget optimiser vs targeting policies, sensitivity, report
 pytest -m "not slow"  # fast tests; `pytest` runs the end-to-end training smoke test too
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
