@@ -9,9 +9,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 from retainiq.models.plots import BLUE, INK, INK_2, ORANGE, _style  # noqa: E402
-from retainiq.survival.plots import AQUA, spread_labels  # noqa: E402
+from retainiq.survival.plots import AQUA  # noqa: E402
 
 STYLE: dict[str, tuple[str, str, str, str]] = {
     # policy: (label, colour, linestyle, marker)
@@ -25,7 +26,6 @@ STYLE: dict[str, tuple[str, str, str, str]] = {
 def plot_backtest(table: pd.DataFrame, path: Path) -> None:
     """Expected revenue saved vs budget for every policy, direct-labelled at the right end."""
     fig, ax = plt.subplots(figsize=(8.5, 5.2), dpi=150)
-    ends: list[tuple[str, float, float]] = []
     for policy, (label, color, ls, marker) in STYLE.items():
         t = table[table["policy"] == policy].sort_values("budget")
         ax.plot(
@@ -40,22 +40,26 @@ def plot_backtest(table: pd.DataFrame, path: Path) -> None:
             markeredgewidth=1.2,
             label=label,
         )
-        ends.append((label, float(t["budget"].iloc[-1]), float(t["saved"].iloc[-1])))
-    ymax = float(table["saved"].max()) * 1.08
-    label_y = spread_labels([y for _, _, y in ends], min_gap=0.045 * ymax, hi=ymax)
-    for (label, x, y), ly in zip(ends, label_y, strict=True):
-        ax.annotate(
-            f"{label}  {y:,.0f}",
-            (x, y),
-            xytext=(x * 1.02, ly),
-            textcoords="data",
-            va="center",
-            color=INK,
-            fontsize=8,
-        )
+    ymax = float(table["saved"].max()) * 1.1
     xmax = float(table["budget"].max())
-    ax.set_xlim(0, xmax * 1.42)
+    end = table[table["budget"] == xmax]["saved"]
+    if float(end.max() - end.min()) <= 1e-6 * max(float(end.max()), 1.0):
+        ax.annotate(
+            f"All policies meet at {float(end.max()):,.0f}:\nfull budget covers every\n"
+            "eligible customer's best plan",
+            (xmax, float(end.max())),
+            xytext=(xmax, ymax * 0.3),
+            textcoords="data",
+            ha="right",
+            va="top",
+            color=INK_2,
+            fontsize=8,
+            arrowprops={"arrowstyle": "-|>", "color": INK_2, "lw": 0.8},
+        )
+    ax.set_xlim(0, xmax * 1.04)
     ax.set_ylim(0, ymax)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.set_xlabel("Campaign budget (currency units)")
     ax.set_ylabel("Expected revenue saved (currency units)")
     _style(

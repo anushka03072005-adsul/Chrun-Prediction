@@ -16,9 +16,14 @@ ORDER = ["random", "highest_risk", "highest_value_at_risk", "optimiser"]
 
 def _status(r: dict[str, Any]) -> str:
     """Solver status; for a non-optimal optimiser run, the gap to the proven upper bound."""
-    if r["policy"] == "optimiser" and r.get("gap", 0.0) > 1e-6:
+    if r["policy"] == "optimiser" and r["status"] != "OPTIMAL" and r.get("gap", 0.0) > 1e-6:
         return f"{r['status']}, ≤{100 * r['gap']:.1f}% from optimum"
     return str(r["status"])
+
+
+def _pct(x: float) -> str:
+    """Signed percentage without a negative zero."""
+    return f"{0.0 if abs(x) < 0.05 else x:+.1f}%"
 
 
 def _row(cells: list[str]) -> str:
@@ -101,7 +106,8 @@ def write_phase4_report(res: dict[str, Any], path: Path) -> Path:
         "Random: mean ± std over seeded orderings. The optimiser is warm-started with the best "
         "heuristic selection, and has a 60 s single-thread limit (kept low for this machine's "
         "memory); where it stops before proving optimality, the gap to CP-SAT's upper bound is "
-        "shown.",
+        "shown. At 100% of the budget every eligible customer can receive their best plan, so all "
+        "policies coincide by construction.",
         "",
         "![Budget vs revenue saved](phase4_backtest.png)",
         "",
@@ -115,9 +121,9 @@ def write_phase4_report(res: dict[str, Any], path: Path) -> Path:
             _row(
                 [
                     f"{r['budget']:,.0f}",
-                    f"{r['vs_random_pct']:+.1f}%",
-                    f"{r['vs_highest_risk_pct']:+.1f}%",
-                    f"{r['vs_highest_value_at_risk_pct']:+.1f}%",
+                    _pct(r["vs_random_pct"]),
+                    _pct(r["vs_highest_risk_pct"]),
+                    _pct(r["vs_highest_value_at_risk_pct"]),
                 ]
             )
         )
@@ -152,9 +158,9 @@ def write_phase4_report(res: dict[str, Any], path: Path) -> Path:
                     f"{r['cost_multiplier']:.1f}",
                     f"{r['budget']:,.0f}",
                     str(r["n_options"]),
-                    f"{r['vs_random_pct']:+.1f}%",
-                    f"{r['vs_highest_risk_pct']:+.1f}%",
-                    f"{r['vs_highest_value_at_risk_pct']:+.1f}%",
+                    _pct(r["vs_random_pct"]),
+                    _pct(r["vs_highest_risk_pct"]),
+                    _pct(r["vs_highest_value_at_risk_pct"]),
                     f"{r['spu_optimiser']:.2f}",
                     f"{r['spu_highest_risk']:.2f}",
                 ]
