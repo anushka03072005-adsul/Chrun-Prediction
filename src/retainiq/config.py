@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+# The repository root; RETAINIQ_ROOT overrides it (e.g. inside a container).
+PROJECT_ROOT: Path = Path(os.environ.get("RETAINIQ_ROOT") or Path(__file__).resolve().parents[2])
 CONFIG_DIR: Path = PROJECT_ROOT / "configs"
 
 
