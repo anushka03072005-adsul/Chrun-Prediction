@@ -6,6 +6,7 @@ scipy==1.17.1
 scikit-learn==1.6.1
 imbalanced-learn==0.14.2
 xgboost==3.2.0
+xgboost-cpu==3.2.0
 lightgbm==4.7.0
 lifelines==0.30.3
 scikit-survival==0.26.0

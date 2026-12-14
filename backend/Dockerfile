@@ -12,11 +12,15 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+# Dependencies first (cached layer): runtime only, no training extras (MLflow, Optuna,
+# LightGBM), no DiCE, and CPU-only XGBoost.
+COPY backend/constraints.txt backend/requirements-runtime.txt backend/
+RUN pip install -c backend/constraints.txt -r backend/requirements-runtime.txt
+
 COPY pyproject.toml README.md ./
-COPY backend/constraints.txt backend/constraints.txt
 COPY src ./src
 COPY backend ./backend
-RUN pip install -c backend/constraints.txt -e ".[survival,actions,optimize,api]"
+RUN pip install --no-deps -e .
 
 COPY configs ./configs
 COPY reports/*.json ./reports/

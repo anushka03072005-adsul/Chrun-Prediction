@@ -1,0 +1,26 @@
+# Runtime dependencies of the API/worker image (versions pinned by constraints.txt).
+# xgboost-cpu provides the same `xgboost` module as `xgboost` without the 337 MB NVIDIA NCCL
+# GPU library that the Linux `xgboost` wheel pulls in; the API only predicts on CPU.
+numpy
+pandas
+scipy
+scikit-learn
+imbalanced-learn
+xgboost-cpu
+pandera
+pyyaml
+joblib
+matplotlib
+lifelines
+scikit-survival
+shap
+ortools
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg[binary]
+celery
+redis
+python-multipart
+httpx
