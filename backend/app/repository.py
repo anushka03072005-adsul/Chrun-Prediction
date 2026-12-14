@@ -201,3 +201,18 @@ def overview_frame(session: Session, f: CustomerFilters) -> pd.DataFrame:
     )
     rows = session.execute(stmt).all()
     return pd.DataFrame([tuple(r) for r in rows], columns=OVERVIEW_COLUMNS)
+
+
+def features_frame(session: Session, f: CustomerFilters) -> tuple[pd.DataFrame, str]:
+    """Raw features of the filtered customers (latest scores), and a key that changes whenever
+    that set or its scores change (count + newest score id), for caching drift reports."""
+    stmt = _filtered(
+        select(Customer.features, Score.id)
+        .select_from(Customer)
+        .join(Score, Customer.latest_score_id == Score.id),
+        f,
+    )
+    rows = session.execute(stmt).all()
+    frame = pd.DataFrame([r[0] for r in rows])
+    key = f"{len(rows)}:{max((r[1] for r in rows), default=0)}"
+    return frame, key

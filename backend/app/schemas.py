@@ -332,6 +332,29 @@ class Overview(BaseModel):
     model_version: str
 
 
+class ColumnDrift(BaseModel):
+    """One feature's drift test against the training data."""
+
+    column: str
+    method: str
+    threshold: float
+    score: float = Field(description="p-value (drift if below threshold) or distance (if above)")
+    drifted: bool
+
+
+class DriftSummary(BaseModel):
+    """``GET /monitoring/drift`` result."""
+
+    n_current: int
+    n_reference: int
+    n_columns: int
+    n_drifted: int
+    share_drifted: float
+    dataset_drift: bool
+    drift_share_threshold: float
+    columns: list[ColumnDrift]
+
+
 class Health(BaseModel):
     """``GET /health`` result."""
 

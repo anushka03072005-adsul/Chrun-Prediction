@@ -173,3 +173,18 @@ def test_overview_matches_customer_list(client: Any, service: Any, raw_csv: pd.D
     assert ov["campaign"]["full_cost"] >= 0
     m2m = client.get("/overview", params={"contract": "Month-to-month"}).json()
     assert [s["contract"] for s in m2m["segments"]] in ([], ["Month-to-month"])
+
+
+@pytest.mark.slow
+def test_drift_summary_and_report(client: Any, service: Any, raw_csv: pd.DataFrame) -> None:
+    pytest.importorskip("evidently")
+    seed(client.app.state.settings.database_url, service, raw_csv, 20)
+    assert client.get("/monitoring/drift").status_code == 422  # too few customers
+    seed(client.app.state.settings.database_url, service, raw_csv, 120)
+    r = client.get("/monitoring/drift")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["n_current"] == 120 and body["n_columns"] == 19
+    assert body["n_drifted"] == sum(c["drifted"] for c in body["columns"])
+    html = client.get("/monitoring/drift/report")
+    assert html.status_code == 200 and "text/html" in html.headers["content-type"]

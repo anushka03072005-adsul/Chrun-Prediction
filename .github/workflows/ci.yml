@@ -12,7 +12,7 @@ concurrency:
 
 env:
   PYTHON_VERSION: "3.11"
-  EXTRAS: "dev,train,survival,actions,optimize,api,explain"
+  EXTRAS: "dev,train,survival,actions,optimize,api,explain,monitoring"
 
 jobs:
   lint:
