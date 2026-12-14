@@ -11,6 +11,7 @@ retention team, on the IBM Telco Customer Churn dataset (7,043 customers):
 | Budget | **Who is worth saving**?         | Phase 4 — done |
 | API    | Serve it to apps and analysts    | Phase 5 — done |
 | Agent  | Ask in plain English             | Phase 6 — done |
+| Dashboard | See and act on it              | Phase 7 — done |
 
 See [`PLAN.md`](PLAN.md) for the full build plan.
 
@@ -90,6 +91,7 @@ run IDs). OpenAPI docs at `/docs`.
 | `POST /batch`, `GET /batch/{id}` | CSV upload, validated immediately (clear 422s), scored by a Celery worker |
 | `GET /customers`, `GET /customers/{id}` | Filter / sort / paginate scored customers; full profile with survival curve |
 | `POST /campaigns/plan` | Budget + policy → chosen customers and offers, compared with the other policies |
+| `GET /overview` | Portfolio aggregates: risk histogram, contract segments, Kaplan–Meier retention, campaign budget scale |
 | `GET /model/info`, `GET /health` | Model versions, training dates, test metrics, assumptions; liveness |
 
 The API tests run against real Postgres and Redis (docker-compose `test` profile) with a real
@@ -112,6 +114,23 @@ Evaluation on 22 questions ([`reports/phase6_agent_eval.md`](reports/phase6_agen
 Run 1 exposed the agent describing an offer without calling `recommend_actions`, which led to a
 stricter system prompt and an automatic grounding check. 22 questions is a small set: these
 numbers show the agent works as designed, not that it never fails.
+
+**Dashboard (Phase 7)** — React + TypeScript + Vite + Tailwind + Recharts in
+[`frontend/`](frontend/). Six pages, every number fetched from the API (nothing hard-coded):
+
+| Page | Shows |
+|---|---|
+| Overview | Headline counts and value at risk, churn-risk histogram with the decision threshold, Kaplan–Meier retention by contract, value at risk by contract, model card |
+| At-risk customers | Filterable, sortable, paginated table (risk, 6-month churn, CLV, value at risk, top driver); filters live in the URL |
+| Customer detail | Survival curve, SHAP drivers (raises / lowers risk), recommended-action cards (risk before → after, cost, net value) |
+| Campaign planner | Budget slider scaled to the cost of every at-risk customer's best offer, policy and segment selectors, comparison of all four policies, selected customers, assumptions panel from `business.yaml` |
+| Ask RetainIQ | Streaming chat with the agent; a collapsible tool-call trace under each answer |
+| Batch scoring | CSV drag-and-drop upload with live job progress |
+
+Light and dark themes (`?theme=light|dark` also works in the URL), responsive down to phone
+width, loading and error states on every request. Chart colours come from a palette checked for
+colour-blind separation; colour always follows the entity (a contract keeps its colour on every
+chart), and status is never shown by colour alone.
 
 > **Business assumptions.** Costs used for the decision threshold, offer costs and
 > acceptance rates are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
@@ -139,6 +158,16 @@ docker compose run --rm api python -m app.seed   # score the held-out test custo
 Host ports default to 5434 (Postgres) and 6381 (Redis); override with `RETAINIQ_PG_PORT` /
 `RETAINIQ_REDIS_PORT`. API tests: `docker compose --profile test up -d --wait postgres-test
 redis-test` then `pytest -m api`.
+
+## Run the dashboard
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, proxies /api to the API on :8000
+npm test           # vitest: API helpers, SSE parsing, markdown, page behaviour
+npm run build      # type-check + production build in dist/
+```
 
 ## Quick start
 

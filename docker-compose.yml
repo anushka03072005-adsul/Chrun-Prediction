@@ -66,6 +66,14 @@ services:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
 
+  web:
+    build:
+      context: ./frontend
+    image: retainiq-web
+    ports: ["${RETAINIQ_WEB_PORT:-3000}:80"]
+    depends_on:
+      api: {condition: service_healthy}
+
   postgres-test:
     profiles: ["test"]
     image: postgres:16-alpine
