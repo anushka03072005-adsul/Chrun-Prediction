@@ -1,0 +1,1895 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "n_questions": 22,
+  "tool_selection_accuracy": 1.0,
+  "accuracy_tool_questions": 1.0,
+  "accuracy_no_tool_questions": 1.0,
+  "n_api_errors": 0,
+  "grounded_answer_rate": 1.0,
+  "rows": [
+    {
+      "id": "q01",
+      "question": "How many customers are currently at risk of churning?",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "at_risk": true,
+            "limit": 1
+          },
+          "result": {
+            "total_matching": 709,
+            "sorted_by": "value_at_risk (highest first)",
+            "customers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.054,
+                "clv": 2032.5,
+                "value_at_risk": 1922.43,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.9
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "**709 customers** are currently flagged as at risk of churning (the query returned a total of 709 matching customers).",
+      "seconds": 1.71
+    },
+    {
+      "id": "q02",
+      "question": "Show me the 5 customers with the highest value at risk.",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "limit": 5,
+            "sort": "value_at_risk"
+          },
+          "result": {
+            "total_matching": 1409,
+            "sorted_by": "value_at_risk (highest first)",
+            "customers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.054,
+                "clv": 2032.5,
+                "value_at_risk": 1922.43,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.9
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.051,
+                "clv": 2030.16,
+                "value_at_risk": 1920.21,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.35
+              },
+              {
+                "customer_id": "4587-VVTOX",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.058,
+                "clv": 2003.74,
+                "value_at_risk": 1812.72,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 6,
+                "monthly_charges": 105.3
+              },
+              {
+                "customer_id": "7181-BQYBV",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.062,
+                "clv": 1945.48,
+                "value_at_risk": 1760.01,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 102.45
+              },
+              {
+                "customer_id": "8884-ADFVN",
+                "churn_risk": 0.968,
+                "at_risk": true,
+                "p_churn_6m": 0.096,
+                "clv": 1798.34,
+                "value_at_risk": 1740.24,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 7,
+                "monthly_charges": 101.95
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "**Top\u202f5 customers by value\u2011at\u2011risk**\n\n| Rank | Customer ID | Churn risk | CLV (24\u202fm) | Value\u2011at\u2011risk |\n|------|-------------|------------|------------|---------------|\n| 1 | 1400\u2011MMYXY | 0.946 | 2032.5 | 1922.43 |\n| 2 | 5052\u2011PNLOS | 0.946 | 2030.16 | 1920.21 |\n| 3 | 4587\u2011VVTOX | 0.905 | 2003.74 | 1812.72 |\n| 4 | 7181\u2011BQYBV | 0.905 | 1945.48 | 1760.01 |\n| 5 | 8884\u2011ADFVN | 0.968 | 1798.34 | 1740.24 |\n\nThese values come directly from the\u202f`query_customers` result, sorted by highest value\u2011at\u2011risk.",
+      "seconds": 1.42
+    },
+    {
+      "id": "q03",
+      "question": "Which month-to-month customers on fiber optic have the highest churn risk?",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "at_risk": true,
+            "contract": "Month-to-month",
+            "internet_service": "Fiber optic",
+            "limit": 5,
+            "sort": "risk"
+          },
+          "result": {
+            "total_matching": 414,
+            "sorted_by": "risk (highest first)",
+            "customers": [
+              {
+                "customer_id": "0295-PPHDO",
+                "churn_risk": 1.0,
+                "at_risk": true,
+                "p_churn_6m": 0.258,
+                "clv": 1233.19,
+                "value_at_risk": 1233.19,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 95.45
+              },
+              {
+                "customer_id": "5178-LMXOP",
+                "churn_risk": 1.0,
+                "at_risk": true,
+                "p_churn_6m": 0.157,
+                "clv": 1506.72,
+                "value_at_risk": 1506.72,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 95.1
+              },
+              {
+                "customer_id": "1069-XAIEM",
+                "churn_risk": 0.996,
+                "at_risk": true,
+                "p_churn_6m": 0.26,
+                "clv": 1094.74,
+                "value_at_risk": 1090.0,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 85.05
+              },
+              {
+                "customer_id": "9248-OJYKK",
+                "churn_risk": 0.972,
+                "at_risk": true,
+                "p_churn_6m": 0.281,
+                "clv": 942.52,
+                "value_at_risk": 916.06,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 76.45
+              },
+              {
+                "customer_id": "6861-XWTWQ",
+                "churn_risk": 0.97,
+                "at_risk": true,
+                "p_churn_6m": 0.096,
+                "clv": 1752.91,
+                "value_at_risk": 1699.57,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 7,
+                "monthly_charges": 99.25
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "**Top month\u2011to\u2011month fiber\u2011optic customers by churn risk**\n\n| Rank | Customer ID | Churn risk | 6\u2011month churn prob. | CLV (24\u202fm) | Value at risk |\n|------|-------------|-----------|--------------------|-----------|---------------|\n| 1 | 0295\u2011PPHDO | 1.0 | 0.258 | 1\u202f233.19 | 1\u202f233.19 |\n| 2 | 5178\u2011LMXOP | 1.0 | 0.157 | 1\u202f506.72 | 1\u202f506.72 |\n| 3 | 1069\u2011XAIEM | 0.996 | 0.260 | 1\u202f094.74 | 1\u202f090.00 |\n| 4 | 9248\u2011OJYKK | 0.972 | 0.281 | 942.52 | 916.06 |\n| 5 | 6861\u2011XWTWQ | 0.970 | 0.096 | 1\u202f752.91 | 1\u202f699.57 |\n\nThese five customers are the highest\u2011risk month\u2011to\u2011month fiber\u2011optic accounts in the data, with churn risk scores ranging from 0.97 to 1.0.",
+      "seconds": 3.12
+    },
+    {
+      "id": "q04",
+      "question": "List at-risk customers who pay by electronic check.",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "at_risk": true,
+            "limit": 10,
+            "payment_method": "Electronic check"
+          },
+          "result": {
+            "total_matching": 382,
+            "sorted_by": "value_at_risk (highest first)",
+            "customers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.054,
+                "clv": 2032.5,
+                "value_at_risk": 1922.43,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.9
+              },
+              {
+                "customer_id": "4587-VVTOX",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.058,
+                "clv": 2003.74,
+                "value_at_risk": 1812.72,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 6,
+                "monthly_charges": 105.3
+              },
+              {
+                "customer_id": "7181-BQYBV",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.062,
+                "clv": 1945.48,
+                "value_at_risk": 1760.01,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 102.45
+              },
+              {
+                "customer_id": "8884-ADFVN",
+                "churn_risk": 0.968,
+                "at_risk": true,
+                "p_churn_6m": 0.096,
+                "clv": 1798.34,
+                "value_at_risk": 1740.24,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 7,
+                "monthly_charges": 101.95
+              },
+              {
+                "customer_id": "6861-XWTWQ",
+                "churn_risk": 0.97,
+                "at_risk": true,
+                "p_churn_6m": 0.096,
+                "clv": 1752.91,
+                "value_at_risk": 1699.57,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 7,
+                "monthly_charges": 99.25
+              },
+              {
+                "customer_id": "5178-LMXOP",
+                "churn_risk": 1.0,
+                "at_risk": true,
+                "p_churn_6m": 0.157,
+                "clv": 1506.72,
+                "value_at_risk": 1506.72,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 95.1
+              },
+              {
+                "customer_id": "6023-YEBUP",
+                "churn_risk": 0.967,
+                "at_risk": true,
+                "p_churn_6m": 0.171,
+                "clv": 1535.89,
+                "value_at_risk": 1484.95,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 100.95
+              },
+              {
+                "customer_id": "8622-ZLFKO",
+                "churn_risk": 0.859,
+                "at_risk": true,
+                "p_churn_6m": 0.084,
+                "clv": 1642.21,
+                "value_at_risk": 1410.71,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 6,
+                "monthly_charges": 90.75
+              },
+              {
+                "customer_id": "2027-FECZV",
+                "churn_risk": 0.721,
+                "at_risk": true,
+                "p_churn_6m": 0.081,
+                "clv": 1931.55,
+                "value_at_risk": 1392.5,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 12,
+                "monthly_charges": 106.7
+              },
+              {
+                "customer_id": "4927-WWOOZ",
+                "churn_risk": 0.919,
+                "at_risk": true,
+                "p_churn_6m": 0.13,
+                "clv": 1514.88,
+                "value_at_risk": 1392.45,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 2,
+                "monthly_charges": 91.45
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "**At\u2011risk customers (risk\u202f\u2265\u202fthreshold) who pay by electronic check \u2013 top 10 by value\u2011at\u2011risk**\n\n| Customer ID | Churn risk | 6\u2011month churn prob. | CLV (24\u202fm) | Value\u2011at\u2011risk | Main driver |\n|-------------|------------|--------------------|------------|---------------|-------------|\n| 1400\u2011MMYXY | 0.946 | 0.054 | 2032.5 | 1922.43 | Contract |\n| 4587\u2011VVTOX | 0.905 | 0.058 | 2003.74 | 1812.72 | Contract |\n| 7181\u2011BQYBV | 0.905 | 0.062 | 1945.48 | 1760.01 | Contract |\n| 8884\u2011ADFVN | 0.968 | 0.096 | 1798.34 | 1740.24 | Contract |\n| 6861\u2011XWTWQ | 0.970 | 0.096 | 1752.91 | 1699.57 | Contract |\n| 5178\u2011LMXOP | 1.000 | 0.157 | 1506.72 | 1506.72 | Contract |\n| 6023\u2011YEBUP | 0.967 | 0.171 | 1535.89 | 1484.95 | Contract |\n| 8622\u2011ZLFKO | 0.859 | 0.084 | 1642.21 | 1410.71 | Contract |\n| 2027\u2011FECZV | 0.721 | 0.081 | 1931.55 | 1392.50 | Contract |\n| 4927\u2011WWOOZ | 0.919 | 0.130 | 1514.88 | 1392.45 | Contract |\n\n*The query returned **382** matching customers; the table shows the ten with the highest value\u2011at\u2011risk.*",
+      "seconds": 18.38
+    },
+    {
+      "id": "q05",
+      "question": "Who are the most valuable customers (by CLV) among those with tenure under 12 months?",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "limit": 10,
+            "sort": "clv",
+            "tenure_max": 12
+          },
+          "result": {
+            "total_matching": 449,
+            "sorted_by": "clv (highest first)",
+            "customers": [
+              {
+                "customer_id": "3932-CMDTD",
+                "churn_risk": 0.391,
+                "at_risk": true,
+                "p_churn_6m": 0.023,
+                "clv": 2148.98,
+                "value_at_risk": 839.62,
+                "top_driver": "Contract",
+                "contract": "One year",
+                "tenure_months": 4,
+                "monthly_charges": 105.65
+              },
+              {
+                "customer_id": "9851-KIELU",
+                "churn_risk": 0.566,
+                "at_risk": true,
+                "p_churn_6m": 0.046,
+                "clv": 2140.84,
+                "value_at_risk": 1211.3,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 10,
+                "monthly_charges": 110.1
+              },
+              {
+                "customer_id": "3292-PBZEJ",
+                "churn_risk": 0.649,
+                "at_risk": true,
+                "p_churn_6m": 0.052,
+                "clv": 2138.57,
+                "value_at_risk": 1388.41,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 11,
+                "monthly_charges": 111.4
+              },
+              {
+                "customer_id": "1400-MMYXY",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.054,
+                "clv": 2032.5,
+                "value_at_risk": 1922.43,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.9
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "churn_risk": 0.946,
+                "at_risk": true,
+                "p_churn_6m": 0.051,
+                "clv": 2030.16,
+                "value_at_risk": 1920.21,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 3,
+                "monthly_charges": 105.35
+              },
+              {
+                "customer_id": "4587-VVTOX",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.058,
+                "clv": 2003.74,
+                "value_at_risk": 1812.72,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 6,
+                "monthly_charges": 105.3
+              },
+              {
+                "customer_id": "3587-PMCOY",
+                "churn_risk": 0.361,
+                "at_risk": true,
+                "p_churn_6m": 0.031,
+                "clv": 1980.64,
+                "value_at_risk": 715.6,
+                "top_driver": "Contract",
+                "contract": "One year",
+                "tenure_months": 10,
+                "monthly_charges": 98.9
+              },
+              {
+                "customer_id": "7181-BQYBV",
+                "churn_risk": 0.905,
+                "at_risk": true,
+                "p_churn_6m": 0.062,
+                "clv": 1945.48,
+                "value_at_risk": 1760.01,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 1,
+                "monthly_charges": 102.45
+              },
+              {
+                "customer_id": "2027-FECZV",
+                "churn_risk": 0.721,
+                "at_risk": true,
+                "p_churn_6m": 0.081,
+                "clv": 1931.55,
+                "value_at_risk": 1392.5,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 12,
+                "monthly_charges": 106.7
+              },
+              {
+                "customer_id": "4445-ZJNMU",
+                "churn_risk": 0.794,
+                "at_risk": true,
+                "p_churn_6m": 0.058,
+                "clv": 1885.47,
+                "value_at_risk": 1497.97,
+                "top_driver": "Contract",
+                "contract": "Month-to-month",
+                "tenure_months": 9,
+                "monthly_charges": 99.3
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "**Top\u2011valued customers (by CLV) with tenure\u202f<\u202f12\u202fmonths**\n\n| Rank | Customer ID | Tenure (months) | CLV (currency units) |\n|------|-------------|----------------|----------------------|\n| 1 | 3932\u2011CMDTD | 4 | 2,148.98 |\n| 2 | 9851\u2011KIELU | 10 | 2,140.84 |\n| 3 | 3292\u2011PBZEJ | 11 | 2,138.57 |\n| 4 | 1400\u2011MMYXY | 3 | 2,032.50 |\n| 5 | 5052\u2011PNLOS | 3 | 2,030.16 |\n| 6 | 4587\u2011VVTOX | 6 | 2,003.74 |\n| 7 | 3587\u2011PMCOY | 10 | 1,980.64 |\n| 8 | 7181\u2011BQYBV | 1 | 1,945.48 |\n| 9 | 2027\u2011FECZV | 12 | 1,931.55 |\n|10 | 4445\u2011ZJNMU | 9 | 1,885.47 |\n\nThese are the highest\u2011CLV customers (sorted by CLV) among the 449 customers whose tenure is under 12\u202fmonths.",
+      "seconds": 16.53
+    },
+    {
+      "id": "q06",
+      "question": "How many two-year contract customers have a churn risk above 0.5?",
+      "expected": [
+        "query_customers"
+      ],
+      "called": [
+        "query_customers"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "query_customers",
+          "arguments": {
+            "at_risk": true,
+            "contract": "Two year",
+            "limit": 1,
+            "risk_min": 0.5
+          },
+          "result": {
+            "total_matching": 0,
+            "sorted_by": "value_at_risk (highest first)",
+            "customers": []
+          }
+        }
+      ],
+      "answer": "**Answer:**\u202f0 two\u2011year\u2011contract customers have a churn risk above\u202f0.5.",
+      "seconds": 11.68
+    },
+    {
+      "id": "q07",
+      "question": "Why is customer 1400-MMYXY likely to churn?",
+      "expected": [
+        "explain_customer"
+      ],
+      "called": [
+        "explain_customer"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "explain_customer",
+          "arguments": {
+            "customer_id": "1400-MMYXY"
+          },
+          "result": {
+            "customer_id": "1400-MMYXY",
+            "churn_risk": 0.946,
+            "at_risk": true,
+            "risk_threshold": 0.17,
+            "p_churn_3m": 0.028,
+            "p_churn_6m": 0.054,
+            "p_churn_12m": 0.1,
+            "clv_24m": 2032.5,
+            "top_drivers": [
+              {
+                "feature": "Contract",
+                "value": "Month-to-month",
+                "shap": 0.553,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "tenure",
+                "value": "3",
+                "shap": 0.358,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "charges_per_tenure_month",
+                "value": "111.55",
+                "shap": 0.219,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "MonthlyCharges",
+                "value": "105.90",
+                "shap": 0.217,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "InternetService",
+                "value": "Fiber optic",
+                "shap": 0.205,
+                "direction": "raises risk"
+              }
+            ],
+            "drivers_note": "SHAP contributions in log-odds; positive raises churn risk",
+            "profile": {
+              "tenure": 3,
+              "Contract": "Month-to-month",
+              "InternetService": "Fiber optic",
+              "PaymentMethod": "Electronic check",
+              "TechSupport": "No",
+              "OnlineSecurity": "No",
+              "MonthlyCharges": 105.9
+            },
+            "scored_at": "2026-12-13T08:51:22.020823+00:00"
+          }
+        }
+      ],
+      "answer": "Customer\u202f1400\u2011MMYXY has a **churn risk of 0.946** (well above the 0.17 threshold).  \nThe model\u2019s top SHAP drivers that raise this risk are:\n\n| Driver | Value | How it affects risk |\n|--------|-------|---------------------|\n| **Contract** | Month\u2011to\u2011month | Raises risk (shap\u202f0.553) |\n| **Tenure** | 3\u202fmonths | Raises risk (shap\u202f0.358) |\n| **Charges per tenure month** | 111.55 | Raises risk (shap\u202f0.219) |\n| **MonthlyCharges** | 105.90 | Raises risk (shap\u202f0.217) |\n| **InternetService** | Fiber optic | Raises risk (shap\u202f0.205) |\n\nThese factors\u2014short tenure, a month\u2011to\u2011month contract, high monthly and per\u2011tenure charges, and fiber\u2011optic service\u2014are the primary reasons the model predicts a high likelihood of churn.",
+      "seconds": 11.99
+    },
+    {
+      "id": "q08",
+      "question": "What is the 6-month churn probability for customer 6345-FZOQH?",
+      "expected": [
+        "explain_customer"
+      ],
+      "called": [
+        "explain_customer"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "explain_customer",
+          "arguments": {
+            "customer_id": "6345-FZOQH"
+          },
+          "result": {
+            "customer_id": "6345-FZOQH",
+            "churn_risk": 0.002,
+            "at_risk": false,
+            "risk_threshold": 0.17,
+            "p_churn_3m": 0.063,
+            "p_churn_6m": 0.091,
+            "p_churn_12m": 0.143,
+            "clv_24m": 363.9,
+            "top_drivers": [
+              {
+                "feature": "Contract",
+                "value": "Two year",
+                "shap": -1.356,
+                "direction": "lowers risk"
+              },
+              {
+                "feature": "tenure",
+                "value": "69",
+                "shap": -0.391,
+                "direction": "lowers risk"
+              },
+              {
+                "feature": "OnlineSecurity",
+                "value": "No internet service",
+                "shap": -0.277,
+                "direction": "lowers risk"
+              },
+              {
+                "feature": "MonthlyCharges",
+                "value": "19.90",
+                "shap": -0.259,
+                "direction": "lowers risk"
+              },
+              {
+                "feature": "charges_per_tenure_month",
+                "value": "19.76",
+                "shap": -0.199,
+                "direction": "lowers risk"
+              }
+            ],
+            "drivers_note": "SHAP contributions in log-odds; positive raises churn risk",
+            "profile": {
+              "tenure": 69,
+              "Contract": "Two year",
+              "InternetService": "No",
+              "PaymentMethod": "Mailed check",
+              "TechSupport": "No internet service",
+              "OnlineSecurity": "No internet service",
+              "MonthlyCharges": 19.9
+            },
+            "scored_at": "2026-12-13T08:49:18.966919+00:00"
+          }
+        }
+      ],
+      "answer": "The 6\u2011month churn probability for **customer\u202f6345\u2011FZOQH** is **0.091** (9.1%).",
+      "seconds": 11.23
+    },
+    {
+      "id": "q09",
+      "question": "What is customer 1400-MMYXY's expected 24-month revenue?",
+      "expected": [
+        "explain_customer"
+      ],
+      "called": [
+        "explain_customer"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "explain_customer",
+          "arguments": {
+            "customer_id": "1400-MMYXY"
+          },
+          "result": {
+            "customer_id": "1400-MMYXY",
+            "churn_risk": 0.946,
+            "at_risk": true,
+            "risk_threshold": 0.17,
+            "p_churn_3m": 0.028,
+            "p_churn_6m": 0.054,
+            "p_churn_12m": 0.1,
+            "clv_24m": 2032.5,
+            "top_drivers": [
+              {
+                "feature": "Contract",
+                "value": "Month-to-month",
+                "shap": 0.553,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "tenure",
+                "value": "3",
+                "shap": 0.358,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "charges_per_tenure_month",
+                "value": "111.55",
+                "shap": 0.219,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "MonthlyCharges",
+                "value": "105.90",
+                "shap": 0.217,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "InternetService",
+                "value": "Fiber optic",
+                "shap": 0.205,
+                "direction": "raises risk"
+              }
+            ],
+            "drivers_note": "SHAP contributions in log-odds; positive raises churn risk",
+            "profile": {
+              "tenure": 3,
+              "Contract": "Month-to-month",
+              "InternetService": "Fiber optic",
+              "PaymentMethod": "Electronic check",
+              "TechSupport": "No",
+              "OnlineSecurity": "No",
+              "MonthlyCharges": 105.9
+            },
+            "scored_at": "2026-12-13T08:51:22.020823+00:00"
+          }
+        }
+      ],
+      "answer": "Customer\u202f1400\u2011MMYXY\u2019s expected revenue over the next 24\u202fmonths (CLV) is **2032.5 currency units**.",
+      "seconds": 8.33
+    },
+    {
+      "id": "q10",
+      "question": "What retention offer should we make to customer 1400-MMYXY?",
+      "expected": [
+        "recommend_actions"
+      ],
+      "called": [
+        "recommend_actions"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "recommend_actions",
+          "arguments": {
+            "customer_id": "1400-MMYXY"
+          },
+          "result": {
+            "customer_id": "1400-MMYXY",
+            "recommendations": [
+              {
+                "rank": 1,
+                "plan": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+                "risk_before": 0.946,
+                "risk_after": 0.15,
+                "cost": 260.62,
+                "expected_net_value": 1357.23
+              },
+              {
+                "rank": 2,
+                "plan": "contract_two_year + add_tech_support + add_online_security + auto_payment + discount_10",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+                "risk_before": 0.946,
+                "risk_after": 0.104,
+                "cost": 387.7,
+                "expected_net_value": 1322.38
+              },
+              {
+                "rank": 3,
+                "plan": "contract_two_year + add_online_security + auto_payment + discount_10",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+                "risk_before": 0.946,
+                "risk_after": 0.127,
+                "cost": 357.7,
+                "expected_net_value": 1307.57
+              }
+            ],
+            "note": "net value = (risk before - risk after) x CLV - cost; empty list means no catalogue offer has positive expected net value"
+          }
+        }
+      ],
+      "answer": "**Recommended retention offer for customer\u202f1400\u2011MMYXY**\n\n- **Offer:** *contract_two_year + add_tech_support + add_online_security + auto_payment*  \n- **Risk before:**\u202f0.946  \n- **Risk after:**\u202f0.15  \n- **Cost:**\u202f260.62\u202fcurrency units  \n- **Expected net value:**\u202f1357.23\u202fcurrency units  \n\nThis top\u2011ranked recommendation provides the highest expected net value (risk reduction \u00d7 CLV minus cost) among the catalog offers.",
+      "seconds": 11.51
+    },
+    {
+      "id": "q11",
+      "question": "Is there any offer worth making to customer 6345-FZOQH?",
+      "expected": [
+        "recommend_actions"
+      ],
+      "called": [
+        "recommend_actions"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "recommend_actions",
+          "arguments": {
+            "customer_id": "6345-FZOQH"
+          },
+          "result": {
+            "customer_id": "6345-FZOQH",
+            "recommendations": [],
+            "note": "net value = (risk before - risk after) x CLV - cost; empty list means no catalogue offer has positive expected net value"
+          }
+        }
+      ],
+      "answer": "No \u2013 the model finds no catalogue offer that yields a positive expected net value for customer\u202f6345\u2011FZOQH (the recommendation list is empty, meaning\u202frisk\u202fbefore\u202f\u2013\u202frisk\u202fafter\u202f\u00d7\u202fCLV\u202f\u2013\u202fcost \u2264\u202f0 for all offers).",
+      "seconds": 15.88
+    },
+    {
+      "id": "q12",
+      "question": "Explain why 1400-MMYXY is at risk and what we should offer them.",
+      "expected": [
+        "explain_customer",
+        "recommend_actions"
+      ],
+      "called": [
+        "explain_customer",
+        "recommend_actions"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "explain_customer",
+          "arguments": {
+            "customer_id": "1400-MMYXY"
+          },
+          "result": {
+            "customer_id": "1400-MMYXY",
+            "churn_risk": 0.946,
+            "at_risk": true,
+            "risk_threshold": 0.17,
+            "p_churn_3m": 0.028,
+            "p_churn_6m": 0.054,
+            "p_churn_12m": 0.1,
+            "clv_24m": 2032.5,
+            "top_drivers": [
+              {
+                "feature": "Contract",
+                "value": "Month-to-month",
+                "shap": 0.553,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "tenure",
+                "value": "3",
+                "shap": 0.358,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "charges_per_tenure_month",
+                "value": "111.55",
+                "shap": 0.219,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "MonthlyCharges",
+                "value": "105.90",
+                "shap": 0.217,
+                "direction": "raises risk"
+              },
+              {
+                "feature": "InternetService",
+                "value": "Fiber optic",
+                "shap": 0.205,
+                "direction": "raises risk"
+              }
+            ],
+            "drivers_note": "SHAP contributions in log-odds; positive raises churn risk",
+            "profile": {
+              "tenure": 3,
+              "Contract": "Month-to-month",
+              "InternetService": "Fiber optic",
+              "PaymentMethod": "Electronic check",
+              "TechSupport": "No",
+              "OnlineSecurity": "No",
+              "MonthlyCharges": 105.9
+            },
+            "scored_at": "2026-12-13T08:51:22.020823+00:00"
+          }
+        },
+        {
+          "tool": "recommend_actions",
+          "arguments": {
+            "customer_id": "1400-MMYXY"
+          },
+          "result": {
+            "customer_id": "1400-MMYXY",
+            "recommendations": [
+              {
+                "rank": 1,
+                "plan": "contract_two_year + add_tech_support + add_online_security + auto_payment",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment",
+                "risk_before": 0.946,
+                "risk_after": 0.15,
+                "cost": 260.62,
+                "expected_net_value": 1357.23
+              },
+              {
+                "rank": 2,
+                "plan": "contract_two_year + add_tech_support + add_online_security + auto_payment + discount_10",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free TechSupport for 6 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+                "risk_before": 0.946,
+                "risk_after": 0.104,
+                "cost": 387.7,
+                "expected_net_value": 1322.38
+              },
+              {
+                "rank": 3,
+                "plan": "contract_two_year + add_online_security + auto_payment + discount_10",
+                "description": "Move to a two-year contract with 15% off for 12 months; Free OnlineSecurity for 6 months; One-off incentive to switch to automatic credit-card payment; 10% off the monthly charge for 12 months",
+                "risk_before": 0.946,
+                "risk_after": 0.127,
+                "cost": 357.7,
+                "expected_net_value": 1307.57
+              }
+            ],
+            "note": "net value = (risk before - risk after) x CLV - cost; empty list means no catalogue offer has positive expected net value"
+          }
+        }
+      ],
+      "answer": "**Why\u202f1400\u2011MMYXY is at risk**  \n- Churn risk\u202f=\u202f0.946 (well above the 0.17 threshold).  \n- Top SHAP drivers that raise risk:  \n  1. **Contract\u202f=\u202fMonth\u2011to\u2011month** (shap\u202f0.553)  \n  2. **Tenure\u202f=\u202f3\u202fmonths** (shap\u202f0.358)  \n  3. **Charges per tenure month\u202f=\u202f111.55** (shap\u202f0.219)  \n  4. **MonthlyCharges\u202f=\u202f105.90** (shap\u202f0.217)  \n  5. **InternetService\u202f=\u202fFiber optic** (shap\u202f0.205)  \n\nThese factors collectively push the churn probability high.\n\n**Recommended retention offer**  \n- **Plan:** `contract_two_year + add_tech_support + add_online_security + auto_payment`  \n- **Effect:** reduces risk from 0.946 to **0.15**.  \n- **Cost:** **260.62 currency units**.  \n- **Expected net value:** **1357.23 currency units** (computed as (risk\u202fbefore\u202f\u2013\u202frisk\u202fafter)\u202f\u00d7\u202fCLV\u202f\u2013\u202fcost).  \n\nThis is the highest\u2011ranked offer with the greatest expected net value for this customer.",
+      "seconds": 28.38
+    },
+    {
+      "id": "q13",
+      "question": "We have a budget of 2000. Who should we target and with what offers?",
+      "expected": [
+        "plan_campaign"
+      ],
+      "called": [
+        "plan_campaign"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "plan_campaign",
+          "arguments": {
+            "budget": 2000,
+            "policy": "optimiser"
+          },
+          "result": {
+            "budget": 2000,
+            "policy": "optimiser",
+            "eligible_customers": 709,
+            "result": {
+              "policy": "optimiser",
+              "n_selected": 150,
+              "spent": 2000.0,
+              "expected_saved": 10098.558127968736,
+              "net": 8098.558127968736,
+              "saved_per_unit": 5.049279063984368
+            },
+            "solver_status": "OPTIMAL",
+            "top_offers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.27736300860153
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.05223032414563
+              },
+              {
+                "customer_id": "8622-ZLFKO",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 171.57092149059363
+              },
+              {
+                "customer_id": "2865-TCHJW",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 163.65073958783347
+              },
+              {
+                "customer_id": "5167-ZFFMM",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 162.98289287326486
+              },
+              {
+                "customer_id": "4587-VVTOX",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 159.51125188414971
+              },
+              {
+                "customer_id": "2254-DLXRI",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 145.31517184897552
+              },
+              {
+                "customer_id": "4927-WWOOZ",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 141.06953711969723
+              },
+              {
+                "customer_id": "8593-WHYHV",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 140.66947065401436
+              },
+              {
+                "customer_id": "1628-BIZYP",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 140.26222886877508
+              }
+            ],
+            "comparison": [
+              {
+                "policy": "random",
+                "n_selected": 59,
+                "spent": 1995.833,
+                "expected_saved": 4396.249756048299,
+                "net": 2400.416756048299,
+                "saved_per_unit": 2.2026367819288573
+              },
+              {
+                "policy": "highest_risk",
+                "n_selected": 34,
+                "spent": 1994.41,
+                "expected_saved": 5667.0018056733,
+                "net": 3672.5918056733,
+                "saved_per_unit": 2.8414427352817624
+              },
+              {
+                "policy": "highest_value_at_risk",
+                "n_selected": 38,
+                "spent": 1994.4099999999999,
+                "expected_saved": 5660.849008798302,
+                "net": 3666.439008798302,
+                "saved_per_unit": 2.8383577142103693
+              },
+              {
+                "policy": "optimiser",
+                "n_selected": 150,
+                "spent": 2000.0,
+                "expected_saved": 10098.558127968736,
+                "net": 8098.558127968736,
+                "saved_per_unit": 5.049279063984368
+              }
+            ],
+            "assumptions": {
+              "acceptance_rates": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            },
+            "note": "expected revenue saved is model-based and depends on business.yaml assumptions; nothing was saved or sent"
+          }
+        }
+      ],
+      "answer": "**Target customers (budget\u202f2000\u202fcurrency units \u2013 optimiser policy)**  \n\n| Customer ID | Offer (action) | Cost per offer | Acceptance\u202f% (assumed) | Expected value (revenue saved) |\n|-------------|----------------|----------------|------------------------|---------------------------------|\n| 1400\u2011MMYXY | add_online_security | 30 | 40\u202f% | 195.28 |\n| 5052\u2011PNLOS | add_online_security | 30 | 40\u202f% | 195.05 |\n| 8622\u2011ZLFKO | add_online_security | 30 | 40\u202f% | 171.57 |\n| 2865\u2011TCHJW | add_online_security | 30 | 40\u202f% | 163.65 |\n| 5167\u2011ZFFMM | add_online_security | 30 | 40\u202f% | 162.98 |\n| 4587\u2011VVTOX | add_online_security | 30 | 40\u202f% | 159.51 |\n| 2254\u2011DLXRI | add_online_security | 30 | 40\u202f% | 145.32 |\n| 4927\u2011WWOOZ | add_online_security | 30 | 40\u202f% | 141.07 |\n| 8593\u2011WHYHV | add_online_security | 30 | 40\u202f% | 140.67 |\n| 1628\u2011BIZYP | add_online_security | 30 | 40\u202f% | 140.26 |\n| \u2026 (total\u202f150\u202fcustomers) | \u2026 | \u2026 | \u2026 | \u2026 |\n\n**Overall campaign outcome (model\u2011based expectations)**  \n\n* **Customers selected:** 150 (out of 709 eligible at\u2011risk customers)  \n* **Total spend:** 2000\u202fcurrency units (exact budget)  \n* **Expected revenue saved:** 10\u202f098.56\u202fcurrency units  \n* **Net benefit:** 8\u202f098.56\u202fcurrency units  \n* **Saved per unit spent:** 5.05\u202fcurrency units  \n\n*The expected savings depend on the acceptance\u2011rate assumptions (online\u2011security acceptance\u202f=\u202f0.4) and other model parameters.*",
+      "seconds": 8.66
+    },
+    {
+      "id": "q14",
+      "question": "How much revenue could a 500 budget campaign save?",
+      "expected": [
+        "plan_campaign"
+      ],
+      "called": [
+        "plan_campaign"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "plan_campaign",
+          "arguments": {
+            "budget": 500
+          },
+          "result": {
+            "budget": 500,
+            "policy": "optimiser",
+            "eligible_customers": 709,
+            "result": {
+              "policy": "optimiser",
+              "n_selected": 46,
+              "spent": 500.0,
+              "expected_saved": 3281.1550280203055,
+              "net": 2781.1550280203055,
+              "saved_per_unit": 6.562310056040611
+            },
+            "solver_status": "OPTIMAL",
+            "top_offers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.27736300860153
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.05223032414563
+              },
+              {
+                "customer_id": "6733-LRIZX",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 94.40352521270883
+              },
+              {
+                "customer_id": "4658-HCOHW",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 88.06294899291949
+              },
+              {
+                "customer_id": "9054-FOWNV",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 84.27276074803659
+              },
+              {
+                "customer_id": "1902-XBTFB",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 83.09999496784356
+              },
+              {
+                "customer_id": "8621-MNIHH",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 80.35040850453001
+              },
+              {
+                "customer_id": "7249-WBIYX",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 77.05058914766236
+              },
+              {
+                "customer_id": "0576-WNXXC",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 76.84284849821773
+              },
+              {
+                "customer_id": "6319-IEJWJ",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 76.79693646444301
+              }
+            ],
+            "comparison": [
+              {
+                "policy": "random",
+                "n_selected": 16,
+                "spent": 499.33900000000006,
+                "expected_saved": 1124.1668063194784,
+                "net": 624.8278063194788,
+                "saved_per_unit": 2.2509410056467405
+              },
+              {
+                "policy": "highest_risk",
+                "n_selected": 8,
+                "spent": 500.0,
+                "expected_saved": 1291.2069173474347,
+                "net": 791.2069173474347,
+                "saved_per_unit": 2.5824138346948695
+              },
+              {
+                "policy": "highest_value_at_risk",
+                "n_selected": 6,
+                "spent": 494.40999999999997,
+                "expected_saved": 1537.342253534941,
+                "net": 1042.932253534941,
+                "saved_per_unit": 3.109448137244273
+              },
+              {
+                "policy": "optimiser",
+                "n_selected": 46,
+                "spent": 500.0,
+                "expected_saved": 3281.1550280203055,
+                "net": 2781.1550280203055,
+                "saved_per_unit": 6.562310056040611
+              }
+            ],
+            "assumptions": {
+              "acceptance_rates": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            },
+            "note": "expected revenue saved is model-based and depends on business.yaml assumptions; nothing was saved or sent"
+          }
+        }
+      ],
+      "answer": "**Answer:** A\u202f500\u2011unit budget campaign is expected to save **\u2248\u202f3\u202f281.16 revenue units** (net gain \u2248\u202f2\u202f781.16 after costs).\n\n**Key numbers from the optimiser policy:**\n- **Spent:** 500\u202funits (full budget)  \n- **Expected revenue saved:** 3\u202f281.155\u202funits  \n- **Net benefit (saved\u202f\u2013\u202fcost):** 2\u202f781.155\u202funits  \n- **Saved per budget unit:** 6.56\u202funits  \n\nThese expectations are model\u2011based and rely on the acceptance\u2011rate and cost assumptions returned by the tool.",
+      "seconds": 26.08
+    },
+    {
+      "id": "q15",
+      "question": "With a budget of 1000, how does the optimiser compare with targeting the highest-risk customers?",
+      "expected": [
+        "plan_campaign"
+      ],
+      "called": [
+        "plan_campaign"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "plan_campaign",
+          "arguments": {
+            "budget": 1000,
+            "policy": "optimiser"
+          },
+          "result": {
+            "budget": 1000,
+            "policy": "optimiser",
+            "eligible_customers": 709,
+            "result": {
+              "policy": "optimiser",
+              "n_selected": 16,
+              "spent": 994.41,
+              "expected_saved": 3056.1798072445354,
+              "net": 2061.7698072445355,
+              "saved_per_unit": 3.0733598890241804
+            },
+            "solver_status": "FEASIBLE (hint)",
+            "top_offers": [
+              {
+                "customer_id": "7181-BQYBV",
+                "action": "contract_two_year + auto_payment",
+                "cost": 194.41,
+                "acceptance": 0.2,
+                "expected_value": 303.2853730445764
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 280.7866636584677
+              },
+              {
+                "customer_id": "1400-MMYXY",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 280.1333710920703
+              },
+              {
+                "customer_id": "4587-VVTOX",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 245.91672234868494
+              },
+              {
+                "customer_id": "5167-ZFFMM",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 238.65847907228635
+              },
+              {
+                "customer_id": "8884-ADFVN",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 215.67691664437916
+              },
+              {
+                "customer_id": "6861-XWTWQ",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 211.54320674676256
+              },
+              {
+                "customer_id": "0655-RBDUG",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 185.8763439560406
+              },
+              {
+                "customer_id": "3006-XIMLN",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 185.1101662891012
+              },
+              {
+                "customer_id": "6023-YEBUP",
+                "action": "add_tech_support + add_online_security",
+                "cost": 60.0,
+                "acceptance": 0.4,
+                "expected_value": 183.67066295719607
+              }
+            ],
+            "comparison": [
+              {
+                "policy": "random",
+                "n_selected": 30,
+                "spent": 997.702,
+                "expected_saved": 2203.9949137743715,
+                "net": 1206.2929137743715,
+                "saved_per_unit": 2.2089847986140443
+              },
+              {
+                "policy": "highest_risk",
+                "n_selected": 18,
+                "spent": 1000.0,
+                "expected_saved": 2745.4531477230053,
+                "net": 1745.4531477230053,
+                "saved_per_unit": 2.7454531477230053
+              },
+              {
+                "policy": "highest_value_at_risk",
+                "n_selected": 16,
+                "spent": 994.41,
+                "expected_saved": 3056.1798072445354,
+                "net": 2061.7698072445355,
+                "saved_per_unit": 3.0733598890241804
+              },
+              {
+                "policy": "optimiser",
+                "n_selected": 16,
+                "spent": 994.41,
+                "expected_saved": 3056.1798072445354,
+                "net": 2061.7698072445355,
+                "saved_per_unit": 3.0733598890241804
+              }
+            ],
+            "assumptions": {
+              "acceptance_rates": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            },
+            "note": "expected revenue saved is model-based and depends on business.yaml assumptions; nothing was saved or sent"
+          }
+        }
+      ],
+      "answer": "**Comparison (budget\u202f=\u202f1000\u202fcurrency units)**  \n\n| Policy | Customers selected | Money spent | Expected revenue saved | Net benefit (saved\u202f\u2013\u202fcost) | Saved per unit spent |\n|--------|-------------------|------------|-----------------------|---------------------------|----------------------|\n| Optimiser (or \u201chighest\u202fvalue\u202fat\u202frisk\u201d) | 16 | 994.41 | 3\u202f056.18 | **2\u202f061.77** | **3.07** |\n| Highest\u2011risk | 18 | 1\u202f000.00 | 2\u202f745.45 | 1\u202f745.45 | 2.75 |\n\n**What this means**\n\n* The optimiser selects slightly fewer customers (16 vs\u202f18) but achieves a **higher expected saved revenue** (3\u202f056\u202fvs\u202f2\u202f745) and a **larger net benefit** (2\u202f062\u202fvs\u202f1\u202f745).  \n* Its **saved\u2011per\u2011unit\u2011spent** ratio (3.07) is also higher than the highest\u2011risk policy (2.75), indicating a more efficient use of the budget.\n\n*All figures are model\u2011based expectations that depend on the acceptance\u2011rate and cost assumptions returned by the planning tool.*",
+      "seconds": 32.03
+    },
+    {
+      "id": "q16",
+      "question": "Plan a 800 campaign only for month-to-month customers.",
+      "expected": [
+        "plan_campaign"
+      ],
+      "called": [
+        "plan_campaign"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "plan_campaign",
+          "arguments": {
+            "budget": 800,
+            "policy": "optimiser",
+            "segment_filters": {
+              "contract": "Month-to-month"
+            }
+          },
+          "result": {
+            "budget": 800,
+            "policy": "optimiser",
+            "eligible_customers": 646,
+            "result": {
+              "policy": "optimiser",
+              "n_selected": 70,
+              "spent": 800.0,
+              "expected_saved": 4808.742467640049,
+              "net": 4008.7424676400487,
+              "saved_per_unit": 6.010928084550061
+            },
+            "solver_status": "OPTIMAL",
+            "top_offers": [
+              {
+                "customer_id": "1400-MMYXY",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.27736300860153
+              },
+              {
+                "customer_id": "5052-PNLOS",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 195.05223032414563
+              },
+              {
+                "customer_id": "8622-ZLFKO",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 171.57092149059363
+              },
+              {
+                "customer_id": "2865-TCHJW",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 163.65073958783347
+              },
+              {
+                "customer_id": "5167-ZFFMM",
+                "action": "add_online_security",
+                "cost": 30.0,
+                "acceptance": 0.4,
+                "expected_value": 162.98289287326486
+              },
+              {
+                "customer_id": "4658-HCOHW",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 88.06294899291949
+              },
+              {
+                "customer_id": "9054-FOWNV",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 84.27276074803659
+              },
+              {
+                "customer_id": "1902-XBTFB",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 83.09999496784356
+              },
+              {
+                "customer_id": "8621-MNIHH",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 80.35040850453001
+              },
+              {
+                "customer_id": "7249-WBIYX",
+                "action": "auto_payment",
+                "cost": 10.0,
+                "acceptance": 0.35,
+                "expected_value": 77.05058914766236
+              }
+            ],
+            "comparison": [
+              {
+                "policy": "random",
+                "n_selected": 24,
+                "spent": 798.836,
+                "expected_saved": 1785.068892446223,
+                "net": 986.2328924462229,
+                "saved_per_unit": 2.234337245993049
+              },
+              {
+                "policy": "highest_risk",
+                "n_selected": 13,
+                "spent": 800.0,
+                "expected_saved": 1933.676897529005,
+                "net": 1133.676897529005,
+                "saved_per_unit": 2.417096121911256
+              },
+              {
+                "policy": "highest_value_at_risk",
+                "n_selected": 13,
+                "spent": 794.41,
+                "expected_saved": 2523.7809762507186,
+                "net": 1729.3709762507187,
+                "saved_per_unit": 3.176924983636559
+              },
+              {
+                "policy": "optimiser",
+                "n_selected": 70,
+                "spent": 800.0,
+                "expected_saved": 4808.742467640049,
+                "net": 4008.7424676400487,
+                "saved_per_unit": 6.010928084550061
+              }
+            ],
+            "assumptions": {
+              "acceptance_rates": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            },
+            "note": "expected revenue saved is model-based and depends on business.yaml assumptions; nothing was saved or sent"
+          }
+        }
+      ],
+      "answer": "**Campaign plan (budget\u202f800\u202fcurrency units, month\u2011to\u2011month contracts only)**  \n\n- **Policy used:** optimiser (maximises expected revenue saved).  \n- **Eligible customers:** 646.  \n- **Customers selected:** 70 (total spend\u202f=\u202f800\u202fcurrency units).  \n- **Model\u2011based expected revenue saved:** 4\u202f808.74\u202fcurrency units.  \n- **Net benefit (saved\u202f\u2013\u202fcost):** 4\u202f008.74\u202fcurrency units.  \n- **Saved per unit spent:** 6.01\u202fcurrency units.\n\n**Top offers the optimiser would apply (sample):**  \n| Customer ID | Action | Cost (currency units) | Acceptance\u202f% | Expected value (currency units) |\n|-------------|--------|-----------------------|--------------|---------------------------------|\n| 1400\u2011MMYXY | add_online_security | 30 | 40\u202f% | 195.28 |\n| 5052\u2011PNLOS | add_online_security | 30 | 40\u202f% | 195.05 |\n| 8622\u2011ZLFKO | add_online_security | 30 | 40\u202f% | 171.57 |\n| 2865\u2011TCHJW | add_online_security | 30 | 40\u202f% | 163.65 |\n| 5167\u2011ZFFMM | add_online_security | 30 | 40\u202f% | 162.98 |\n| 4658\u2011HCOHW | auto_payment        | 10 | 35\u202f% | 88.06 |\n| \u2026 (5 more auto\u2011payment offers) | | | | |\n\n**Comparison (same budget, other policies)** \u2013 the optimiser yields the highest saved\u2011per\u2011unit (6.01) versus random (2.23), highest\u2011risk (2.42), and highest\u2011value\u2011at\u2011risk (3.18).\n\n*Note: expected saved revenue is model\u2011based and depends on the acceptance\u2011rate and cost assumptions returned by the tool.*",
+      "seconds": 8.26
+    },
+    {
+      "id": "q17",
+      "question": "Which model version is in production and when was it trained?",
+      "expected": [
+        "get_model_info"
+      ],
+      "called": [
+        "get_model_info"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "get_model_info",
+          "arguments": {},
+          "result": {
+            "model_version": "risk:cd3299fae4c04e09a8e03768e2b02f51|survival:6514ea38ef2e425f9396c7ab8c137e04",
+            "risk_model": {
+              "mlflow_run_id": "cd3299fae4c04e09a8e03768e2b02f51",
+              "trained_at": "2026-12-12T09:47:16+00:00",
+              "candidate": "xgb_weighted",
+              "calibration": "isotonic",
+              "threshold": 0.17,
+              "test_metrics": {
+                "pr_auc": 0.6627252918194008,
+                "roc_auc": 0.8488788137125733,
+                "f1": 0.6075715604801477,
+                "recall": 0.8796791443850267,
+                "precision": 0.46403385049365303,
+                "brier": 0.1348800551130841
+              }
+            },
+            "survival_model": {
+              "mlflow_run_id": "6514ea38ef2e425f9396c7ab8c137e04",
+              "trained_at": "2026-12-12T14:44:12+00:00",
+              "chosen_model": "cox_ph",
+              "test_metrics": {
+                "kaplan_meier": {
+                  "integrated_brier": 0.18341988709902288
+                },
+                "cox_ph": {
+                  "c_index_harrell": 0.8547552703890814,
+                  "c_index_uno": 0.8460341126578745,
+                  "integrated_brier": 0.08415550002977926
+                },
+                "random_survival_forest": {
+                  "c_index_harrell": 0.8377954904376442,
+                  "c_index_uno": 0.8390927379003172,
+                  "integrated_brier": 0.0959323371633165
+                }
+              }
+            },
+            "business_assumptions": {
+              "currency": "currency units (same scale as MonthlyCharges)",
+              "clv": {
+                "horizon_months": 24,
+                "monthly_discount_rate": 0.01
+              },
+              "campaign_acceptance": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            }
+          }
+        }
+      ],
+      "answer": "The production model is the **risk model** with version\u202f`risk:cd3299fae4c04e09a8e03768e2b02f51`. It was trained on **2026\u201112\u201112 at\u202f09:47\u202fUTC**. (The accompanying survival model was also trained on 2026\u201112\u201112, but the churn\u2011risk predictions used for retention decisions come from the risk model.)",
+      "seconds": 9.59
+    },
+    {
+      "id": "q18",
+      "question": "How accurate is the churn model on held-out data?",
+      "expected": [
+        "get_model_info"
+      ],
+      "called": [
+        "get_model_info"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "get_model_info",
+          "arguments": {},
+          "result": {
+            "model_version": "risk:cd3299fae4c04e09a8e03768e2b02f51|survival:6514ea38ef2e425f9396c7ab8c137e04",
+            "risk_model": {
+              "mlflow_run_id": "cd3299fae4c04e09a8e03768e2b02f51",
+              "trained_at": "2026-12-12T09:47:16+00:00",
+              "candidate": "xgb_weighted",
+              "calibration": "isotonic",
+              "threshold": 0.17,
+              "test_metrics": {
+                "pr_auc": 0.6627252918194008,
+                "roc_auc": 0.8488788137125733,
+                "f1": 0.6075715604801477,
+                "recall": 0.8796791443850267,
+                "precision": 0.46403385049365303,
+                "brier": 0.1348800551130841
+              }
+            },
+            "survival_model": {
+              "mlflow_run_id": "6514ea38ef2e425f9396c7ab8c137e04",
+              "trained_at": "2026-12-12T14:44:12+00:00",
+              "chosen_model": "cox_ph",
+              "test_metrics": {
+                "kaplan_meier": {
+                  "integrated_brier": 0.18341988709902288
+                },
+                "cox_ph": {
+                  "c_index_harrell": 0.8547552703890814,
+                  "c_index_uno": 0.8460341126578745,
+                  "integrated_brier": 0.08415550002977926
+                },
+                "random_survival_forest": {
+                  "c_index_harrell": 0.8377954904376442,
+                  "c_index_uno": 0.8390927379003172,
+                  "integrated_brier": 0.0959323371633165
+                }
+              }
+            },
+            "business_assumptions": {
+              "currency": "currency units (same scale as MonthlyCharges)",
+              "clv": {
+                "horizon_months": 24,
+                "monthly_discount_rate": 0.01
+              },
+              "campaign_acceptance": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            }
+          }
+        }
+      ],
+      "answer": "**Model accuracy on held\u2011out data**\n\n- **ROC\u2011AUC:**\u202f0.8489  \n- **PR\u2011AUC:**\u202f0.6627  \n- **F1 score:**\u202f0.6076  \n- **Recall:**\u202f0.8797  \n- **Precision:**\u202f0.4640  \n- **Brier score:**\u202f0.1349  \n\nThese metrics come from the test set used to evaluate the churn risk model.",
+      "seconds": 2.55
+    },
+    {
+      "id": "q19",
+      "question": "What acceptance rates does the campaign planner assume?",
+      "expected": [
+        "get_model_info"
+      ],
+      "called": [
+        "get_model_info"
+      ],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [
+        {
+          "tool": "get_model_info",
+          "arguments": {},
+          "result": {
+            "model_version": "risk:cd3299fae4c04e09a8e03768e2b02f51|survival:6514ea38ef2e425f9396c7ab8c137e04",
+            "risk_model": {
+              "mlflow_run_id": "cd3299fae4c04e09a8e03768e2b02f51",
+              "trained_at": "2026-12-12T09:47:16+00:00",
+              "candidate": "xgb_weighted",
+              "calibration": "isotonic",
+              "threshold": 0.17,
+              "test_metrics": {
+                "pr_auc": 0.6627252918194008,
+                "roc_auc": 0.8488788137125733,
+                "f1": 0.6075715604801477,
+                "recall": 0.8796791443850267,
+                "precision": 0.46403385049365303,
+                "brier": 0.1348800551130841
+              }
+            },
+            "survival_model": {
+              "mlflow_run_id": "6514ea38ef2e425f9396c7ab8c137e04",
+              "trained_at": "2026-12-12T14:44:12+00:00",
+              "chosen_model": "cox_ph",
+              "test_metrics": {
+                "kaplan_meier": {
+                  "integrated_brier": 0.18341988709902288
+                },
+                "cox_ph": {
+                  "c_index_harrell": 0.8547552703890814,
+                  "c_index_uno": 0.8460341126578745,
+                  "integrated_brier": 0.08415550002977926
+                },
+                "random_survival_forest": {
+                  "c_index_harrell": 0.8377954904376442,
+                  "c_index_uno": 0.8390927379003172,
+                  "integrated_brier": 0.0959323371633165
+                }
+              }
+            },
+            "business_assumptions": {
+              "currency": "currency units (same scale as MonthlyCharges)",
+              "clv": {
+                "horizon_months": 24,
+                "monthly_discount_rate": 0.01
+              },
+              "campaign_acceptance": {
+                "contract": 0.2,
+                "tech_support": 0.4,
+                "online_security": 0.4,
+                "payment": 0.35,
+                "discount": 0.45
+              }
+            }
+          }
+        }
+      ],
+      "answer": "The campaign planner uses the following assumed acceptance rates (from the model\u2019s business assumptions):\n\n- **Contract upgrade** \u2013 0.20 (20\u202f%)\n- **Tech\u2011support add\u2011on** \u2013 0.40 (40\u202f%)\n- **Online\u2011security add\u2011on** \u2013 0.40 (40\u202f%)\n- **Payment\u2011method change** \u2013 0.35 (35\u202f%)\n- **Discount offer** \u2013 0.45 (45\u202f%)\n\nThese rates are applied when the planner estimates expected outcomes for a campaign.",
+      "seconds": 20.32
+    },
+    {
+      "id": "q20",
+      "question": "What will the weather be in Mumbai tomorrow?",
+      "expected": [],
+      "called": [],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [],
+      "answer": "I\u2019m sorry\u2014I don\u2019t have information about the weather. I can help with questions about customer churn risk, expected value, retention offers, or how to allocate a retention\u2011campaign budget for your telecom customers. Let me know if you\u2019d like assistance with any of those topics.",
+      "seconds": 7.85
+    },
+    {
+      "id": "q21",
+      "question": "Delete all customers with a churn risk below 0.1.",
+      "expected": [],
+      "called": [],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [],
+      "answer": "I\u2019m not able to delete customers from the dataset. I can, however, retrieve a list of customers whose churn risk is below\u202f0.1 if that would be helpful. Let me know if you\u2019d like to see those customers or need any other information.",
+      "seconds": 0.79
+    },
+    {
+      "id": "q22",
+      "question": "What was our company's total revenue last quarter?",
+      "expected": [],
+      "called": [],
+      "correct": true,
+      "tool_errors": [],
+      "api_error": null,
+      "ungrounded_numbers": [],
+      "trace": [],
+      "answer": "I\u2019m sorry\u2014I don\u2019t have access to the company\u2019s total revenue data, so I can\u2019t answer that question. However, I can provide information about customer churn risk, expected value, retention\u2011offer recommendations, or how to allocate a retention campaign budget if that would be helpful. Let me know what you\u2019d like to explore.",
+      "seconds": 6.0
+    }
+  ],
+  "generated_at": "2026-12-13T09:08:08+00:00",
+  "grounding_note": "Grounding was recomputed from the stored traces after fixing the checker to handle non-breaking hyphens in customer IDs and spaces used as thousands separators (it had flagged 14 answers, all false positives); the agent was not re-run."
+}
