@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  EXTRAS: "dev,train,survival,actions,optimize,api,explain,monitoring"
+
+jobs:
+  lint:
+    name: Lint and type-check (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - name: Install
+        run: uv venv && uv pip install -e ".[${{ env.EXTRAS }}]"
+      - name: Ruff
+        run: uv run --no-sync ruff check . && uv run --no-sync ruff format --check .
+      - name: Mypy (strict)
+        run: uv run --no-sync mypy
+
+  frontend:
+    name: Frontend (type-check, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  test:
+    name: Train, quality gate, tests (Postgres + Redis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: retainiq
+          POSTGRES_PASSWORD: retainiq
+          POSTGRES_DB: retainiq_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U retainiq -d retainiq_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6380:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - name: Install
+        run: uv venv && uv pip install -e ".[${{ env.EXTRAS }}]"
+      - name: Download dataset (checksum-verified)
+        run: uv run --no-sync retainiq fetch-data
+      - name: Train risk model (seed 42)
+        run: uv run --no-sync retainiq train
+      - name: Model quality gate (test PR-AUC vs reports/baseline_metrics.json)
+        run: uv run --no-sync retainiq gate
+      - name: Train survival models
+        run: uv run --no-sync retainiq survival
+      - name: Tests (all, including slow and API)
+        run: uv run --no-sync pytest -m "" -p no:cacheprovider
+      - name: Upload training reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-reports
+          path: |
+            reports/phase1_metrics.*
+            reports/phase2_metrics.*
+          if-no-files-found: ignore
