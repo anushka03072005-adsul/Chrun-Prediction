@@ -27,7 +27,7 @@ services:
       POSTGRES_USER: retainiq
       POSTGRES_PASSWORD: retainiq
       POSTGRES_DB: retainiq
-    ports: ["5432:5432"]
+    ports: ["${RETAINIQ_PG_PORT:-5434}:5432"]   # host port; 5432 is often taken
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U retainiq -d retainiq"]
@@ -37,7 +37,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["${RETAINIQ_REDIS_PORT:-6381}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
