@@ -12,7 +12,7 @@ concurrency:
 
 env:
   PYTHON_VERSION: "3.11"
-  EXTRAS: "dev,train,survival,actions,optimize,api,explain,monitoring"
+  EXTRAS: "dev,train,survival,actions,optimize,api,explain"
 
 jobs:
   lint:
@@ -25,7 +25,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - name: Install
-        run: uv venv && uv pip install -e ".[${{ env.EXTRAS }}]"
+        run: uv venv && uv pip install -c backend/constraints.txt -e ".[${{ env.EXTRAS }}]"
       - name: Ruff
         run: uv run --no-sync ruff check . && uv run --no-sync ruff format --check .
       - name: Mypy (strict)
@@ -77,7 +77,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - name: Install
-        run: uv venv && uv pip install -e ".[${{ env.EXTRAS }}]"
+        run: uv venv && uv pip install -c backend/constraints.txt -e ".[${{ env.EXTRAS }}]"
       - name: Download dataset (checksum-verified)
         run: uv run --no-sync retainiq fetch-data
       - name: Train risk model (seed 42)
