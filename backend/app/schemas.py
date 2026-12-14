@@ -277,6 +277,61 @@ class ModelInfo(BaseModel):
     business_assumptions: dict[str, Any]
 
 
+class RiskBin(BaseModel):
+    """Customers whose churn risk falls in [lower, upper)."""
+
+    lower: float
+    upper: float
+    n_at_risk: int
+    n_not_at_risk: int
+
+
+class ContractSegment(BaseModel):
+    """Totals for one contract type."""
+
+    contract: str
+    n: int
+    n_at_risk: int
+    mean_risk: float
+    value_at_risk: float
+
+
+class KMCurve(BaseModel):
+    """Kaplan-Meier retention by tenure month, from observed churn labels."""
+
+    contract: str
+    n: int
+    n_churned: int
+    months: list[int]
+    survival: list[float]
+
+
+class CampaignScope(BaseModel):
+    """Campaign budget scale: ``full_cost`` = cost of every at-risk customer's best offer."""
+
+    n_eligible: int
+    n_with_offer: int
+    full_cost: float
+
+
+class Overview(BaseModel):
+    """``GET /overview`` result: portfolio aggregates over the latest scores."""
+
+    n_customers: int
+    n_at_risk: int
+    threshold: float
+    mean_risk: float
+    total_clv: float
+    total_value_at_risk: float
+    at_risk_value_at_risk: float
+    n_labelled: int = Field(description="customers with an observed churn label (KM curves)")
+    risk_histogram: list[RiskBin]
+    segments: list[ContractSegment]
+    km_by_contract: list[KMCurve]
+    campaign: CampaignScope
+    model_version: str
+
+
 class Health(BaseModel):
     """``GET /health`` result."""
 

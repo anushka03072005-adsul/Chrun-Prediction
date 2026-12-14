@@ -157,3 +157,19 @@ def test_migrations_match_models(db_url: str) -> None:
 def test_customer_filter_rejects_unknown_category(client: Any) -> None:
     r = client.get("/customers", params={"contract": "Weekly"})
     assert r.status_code == 422 and r.json()["detail"][0]["field"] == "contract"
+
+
+def test_overview_matches_customer_list(client: Any, service: Any, raw_csv: pd.DataFrame) -> None:
+    seed(client.app.state.settings.database_url, service, raw_csv, 40)
+    items = client.get("/customers", params={"limit": 500}).json()["items"]
+    ov = client.get("/overview").json()
+    assert ov["n_customers"] == 40 and ov["n_labelled"] == 40
+    assert ov["n_at_risk"] == sum(c["at_risk"] for c in items)
+    assert abs(ov["total_value_at_risk"] - sum(c["value_at_risk"] for c in items)) < 1e-6
+    assert sum(b["n_at_risk"] + b["n_not_at_risk"] for b in ov["risk_histogram"]) == 40
+    assert sum(s["n"] for s in ov["segments"]) == 40
+    assert sum(k["n"] for k in ov["km_by_contract"]) == 40
+    assert ov["campaign"]["n_eligible"] == ov["n_at_risk"]
+    assert ov["campaign"]["full_cost"] >= 0
+    m2m = client.get("/overview", params={"contract": "Month-to-month"}).json()
+    assert [s["contract"] for s in m2m["segments"]] in ([], ["Month-to-month"])

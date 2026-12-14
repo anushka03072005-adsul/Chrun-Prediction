@@ -7,9 +7,10 @@ from typing import Any, Literal, TypeVar
 
 import pandas as pd
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, aliased, selectinload
 
 from app.models import Customer, Recommendation, Score
+from app.overview import COLUMNS as OVERVIEW_COLUMNS
 from app.schemas import CustomerFilters
 from retainiq.actions.catalogue import customer_row
 from retainiq.service import CustomerScore
@@ -179,3 +180,27 @@ def count_customers(session: Session, f: CustomerFilters) -> int:
     """Number of customers matching the filters."""
     base = _filtered(_latest(), f)
     return int(session.scalar(select(func.count()).select_from(base.subquery())) or 0)
+
+
+def overview_frame(session: Session, f: CustomerFilters) -> pd.DataFrame:
+    """One row per filtered customer for :func:`app.overview.summarise`: segment, tenure,
+    observed churn, latest score, and the cost of the customer's best (rank 1) offer."""
+    best = aliased(Recommendation)
+    stmt = _filtered(
+        select(
+            Customer.contract,
+            Customer.tenure,
+            Customer.churn_observed,
+            Score.risk,
+            Score.at_risk,
+            Score.clv,
+            Score.value_at_risk,
+            best.cost,
+        )
+        .select_from(Customer)
+        .join(Score, Customer.latest_score_id == Score.id)
+        .outerjoin(best, (best.score_id == Score.id) & (best.rank == 1)),
+        f,
+    )
+    rows = session.execute(stmt).all()
+    return pd.DataFrame([tuple(r) for r in rows], columns=OVERVIEW_COLUMNS)

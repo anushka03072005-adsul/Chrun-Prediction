@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.logging_setup import RequestIdMiddleware, configure_logging, request_id_var
-from app.routers import agent, batch, campaigns, customers, meta, score
+from app.routers import agent, batch, campaigns, customers, meta, overview, score
 from app.settings import Settings
 from retainiq.service import ScoringService
 
@@ -76,7 +76,7 @@ def create_app(
             content=jsonable({"detail": errors, "request_id": request_id_var.get()}),
         )
 
-    for module in (score, batch, customers, campaigns, meta, agent):
+    for module in (score, batch, customers, overview, campaigns, meta, agent):
         app.include_router(module.router)
     return app
 
