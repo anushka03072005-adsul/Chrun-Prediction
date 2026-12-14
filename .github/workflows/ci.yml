@@ -83,11 +83,17 @@ jobs:
       - name: Train risk model (seed 42)
         run: uv run --no-sync retainiq train
       - name: Model quality gate (test PR-AUC vs reports/baseline_metrics.json)
-        run: uv run --no-sync retainiq gate
+        run: |
+          set -o pipefail
+          uv run --no-sync retainiq gate | tee gate.txt
+          echo "::notice title=Model quality gate::$(cat gate.txt)"
       - name: Train survival models
         run: uv run --no-sync retainiq survival
       - name: Tests (all, including slow and API)
-        run: uv run --no-sync pytest -m "" -p no:cacheprovider
+        run: uv run --no-sync pytest -m "" -p no:cacheprovider -rfE --junitxml=junit.xml
+      - name: Annotate test failures
+        if: failure()
+        run: uv run --no-sync python scripts/ci_annotate.py junit.xml
       - name: Upload training reports
         if: always()
         uses: actions/upload-artifact@v4
