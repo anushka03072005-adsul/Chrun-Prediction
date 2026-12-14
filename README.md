@@ -9,7 +9,8 @@ retention team, on the IBM Telco Customer Churn dataset (7,043 customers):
 | Timing | **When** will they churn?        | Phase 2 — done |
 | Action | **What change** would keep them? | Phase 3 — done |
 | Budget | **Who is worth saving**?         | Phase 4 — done |
-| Agent  | Ask in plain English             | Phase 6 — TBD |
+| API    | Serve it to apps and analysts    | Phase 5 — done |
+| Agent  | Ask in plain English             | Phase 6 — done |
 
 See [`PLAN.md`](PLAN.md) for the full build plan.
 
@@ -79,7 +80,40 @@ of at least +10.2% over the best ranking heuristic.
 > (offer costs and acceptance rates) and on model predictions: they are model-based
 > expectations, not observed campaign outcomes — the dataset contains no interventions.
 
-> **Business assumptions.** Costs used for the decision threshold , offer costs and
+**Backend API (Phase 5)** — FastAPI + PostgreSQL (SQLAlchemy 2, Alembic) + Celery/Redis.
+Models are loaded once at startup and every stored score carries the model version (MLflow
+run IDs). OpenAPI docs at `/docs`.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /score` | One customer's features → risk, 3/6/12-month churn probability, CLV, SHAP drivers, top plans |
+| `POST /batch`, `GET /batch/{id}` | CSV upload, validated immediately (clear 422s), scored by a Celery worker |
+| `GET /customers`, `GET /customers/{id}` | Filter / sort / paginate scored customers; full profile with survival curve |
+| `POST /campaigns/plan` | Budget + policy → chosen customers and offers, compared with the other policies |
+| `GET /model/info`, `GET /health` | Model versions, training dates, test metrics, assumptions; liveness |
+
+The API tests run against real Postgres and Redis (docker-compose `test` profile) with a real
+Celery worker, including an `alembic check` that migrations match the models. Demo data: the
+1,409 held-out test customers (`python -m app.seed`), which the models never saw in training.
+
+**Retention analyst agent (Phase 6)** — `POST /agent/chat` streams (SSE) a tool-calling agent
+(Groq, `openai/gpt-oss-120b`) with five tools: `query_customers`, `explain_customer`,
+`recommend_actions`, `plan_campaign`, `get_model_info`. The model fills typed arguments — it
+never writes SQL — and its database connection is **read-only at the Postgres level** (tests show
+INSERT, UPDATE, DELETE and DROP are refused). Every answer returns its tool-call trace.
+
+Evaluation on 22 questions ([`reports/phase6_agent_eval.md`](reports/phase6_agent_eval.md)):
+
+| Run | Tool-selection accuracy | Answers with every number traceable to a tool result |
+|---|---|---|
+| 1 | 20 / 22 (90.9%) | not measured; one answer invented an offer |
+| 2 (prompt + tool description fixed) | **22 / 22 (100%)** | **22 / 22** |
+
+Run 1 exposed the agent describing an offer without calling `recommend_actions`, which led to a
+stricter system prompt and an automatic grounding check. 22 questions is a small set: these
+numbers show the agent works as designed, not that it never fails.
+
+> **Business assumptions.** Costs used for the decision threshold, offer costs and
 > acceptance rates are illustrative assumptions in [`configs/business.yaml`](configs/business.yaml),
 > not real company data. Results that depend on them change if they change.
 
@@ -93,12 +127,25 @@ of at least +10.2% over the best ranking heuristic.
 6. `TotalCharges` blanks imputed with the median → set to 0 (all 11 have `tenure == 0`).
 7. Encoders fit before the split → all preprocessing is fitted inside the pipeline on training folds.
 
+## Run the API locally
+
+```bash
+cp .env.example .env            # then put your GROQ_API_KEY in .env (never committed)
+docker compose up --build       # Postgres, Redis, migrations, API on :8000, Celery worker
+docker compose run --rm api python -m app.seed   # score the held-out test customers
+# http://localhost:8000/docs
+```
+
+Host ports default to 5434 (Postgres) and 6381 (Redis); override with `RETAINIQ_PG_PORT` /
+`RETAINIQ_REDIS_PORT`. API tests: `docker compose --profile test up -d --wait postgres-test
+redis-test` then `pytest -m api`.
+
 ## Quick start
 
 ```bash
 # Python 3.11, uv (https://docs.astral.sh/uv/)
 uv venv --python 3.11 .venv
-uv pip install -e ".[dev,survival,actions,optimize]"
+uv pip install -e ".[dev,train,survival,actions,optimize,api]"
 # put WA_Fn-UseC_-Telco-Customer-Churn.csv in data/raw/
 retainiq train        # CV comparison, Optuna tuning, calibration, threshold, reports, MLflow
 retainiq evaluate     # re-score the saved model on the shared held-out test set
