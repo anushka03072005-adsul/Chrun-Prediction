@@ -21,6 +21,7 @@ from app.agent_tools import build_tools, readonly_sessions
 from app.models import Customer, Score
 from app.settings import Settings
 from retainiq.agent.core import GroqClient, answer
+from retainiq.agent.grounding import ungrounded_numbers
 from retainiq.config import load_model_config, resolve
 from retainiq.service import ScoringService
 
@@ -61,16 +62,25 @@ def run_eval(pause: float = 2.0) -> dict[str, Any]:
                 if isinstance(t["result"], dict) and "error" in t["result"]
             ]
             reply = out["answer"]
+            ungrounded = ungrounded_numbers(reply, q, out["trace"])
+            trace = out["trace"]
+            api_error = None
         except Exception as exc:  # API failure counts as wrong, and is reported
-            called, errors, reply = [], [f"{type(exc).__name__}: {exc}"], ""
+            called, errors, reply, ungrounded, trace = [], [], "", [], []
+            api_error = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
+            if not rows:  # the very first call failed: a configuration problem, not a result
+                raise SystemExit(f"agent API call failed: {api_error}") from exc
         rows.append(
             {
                 "id": item["id"],
                 "question": q,
                 "expected": expected,
                 "called": called,
-                "correct": called == expected,
+                "correct": api_error is None and called == expected,
                 "tool_errors": errors,
+                "api_error": api_error,
+                "ungrounded_numbers": ungrounded,
+                "trace": trace,
                 "answer": reply,
                 "seconds": round(time.perf_counter() - start, 2),
             }
@@ -85,6 +95,8 @@ def run_eval(pause: float = 2.0) -> dict[str, Any]:
         "accuracy_tool_questions": sum(r["correct"] for r in tool_q) / max(len(tool_q), 1),
         "accuracy_no_tool_questions": sum(r["correct"] for r in rows if not r["expected"])
         / max(n - len(tool_q), 1),
+        "n_api_errors": sum(r["api_error"] is not None for r in rows),
+        "grounded_answer_rate": sum(not r["ungrounded_numbers"] for r in rows) / n,
         "rows": rows,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
@@ -114,15 +126,25 @@ def write_report(res: dict[str, Any], path: Path) -> None:
         f"| Tool-selection accuracy (all) | {res['tool_selection_accuracy']:.1%} |",
         f"| Questions that need tools | {res['accuracy_tool_questions']:.1%} |",
         f"| Out-of-scope questions (no tool expected) | {res['accuracy_no_tool_questions']:.1%} |",
+        f"| API errors (counted as wrong) | {res['n_api_errors']} |",
+        f"| Answers with every number grounded in a tool result | "
+        f"{res['grounded_answer_rate']:.1%} |",
         "",
-        "| ID | Question | Expected | Called | Correct |",
-        "| --- | --- | --- | --- | --- |",
+        "Grounding: every number in an answer must match a tool result or the question "
+        "(rounding allowed; customer IDs and integers <= 24 ignored) — see "
+        "`src/retainiq/agent/grounding.py`.",
+        "",
+        "| ID | Question | Expected | Called | Correct | Ungrounded numbers |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for r in res["rows"]:
         lines.append(
             f"| {r['id']} | {r['question']} | {', '.join(r['expected']) or '—'} | "
-            f"{', '.join(r['called']) or '—'} | {'✅' if r['correct'] else '❌'} |"
+            f"{', '.join(r['called']) or '—'} | {'✅' if r['correct'] else '❌'} | "
+            f"{', '.join(r['ungrounded_numbers']) or '—'} |"
         )
+    if res.get("grounding_note"):
+        lines += ["", f"_Note: {res['grounding_note']}_"]
     lines += ["", "## Answers", ""]
     for r in res["rows"]:
         lines += [

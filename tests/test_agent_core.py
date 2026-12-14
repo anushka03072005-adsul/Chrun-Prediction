@@ -53,3 +53,16 @@ def test_env_file_loader(tmp_path: Any, monkeypatch: Any) -> None:
 
     assert os.environ["A_KEY"] == "abc" and os.environ["B_KEY"] == "1=2"
     assert os.environ["PRESET"] == "old"  # existing values are not overridden
+
+
+def test_grounding_flags_invented_numbers() -> None:
+    from retainiq.agent.grounding import ungrounded_numbers
+
+    trace = [{"tool": "t", "result": {"risk": 0.9461, "saved": 3281.1601, "rate": 0.35, "n": 709}}]
+    ok = "709 customers; risk 0.946; saves 3,281.16 (about 3,281); 35% acceptance; top 5."
+    assert ungrounded_numbers(ok, "", trace) == []
+    assert ungrounded_numbers("Customer 1400-MMYXY saves 1,250.00", "", trace) == ["1250.00"]
+    assert ungrounded_numbers("budget 500 leaves 2,781.16", "budget of 500?", trace) == ["2781.16"]
+    # non-breaking hyphens in IDs and spaces as thousands separators
+    assert ungrounded_numbers("Customer 1400‑MMYXY saves 3 281.16", "", trace) == []
+    assert ungrounded_numbers("saves 3 281.16 of 12 000", "", trace) == ["12000"]
