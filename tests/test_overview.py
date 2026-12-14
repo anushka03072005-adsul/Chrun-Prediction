@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from app.overview import COLUMNS, risk_histogram, summarise
+from app.overview import COLUMNS, campaign_scope, risk_histogram, summarise
+
+SCOPE = {"n_with_offer": 1, "full_cost": 12.0}
 
 
 def _frame() -> pd.DataFrame:
     rows = [
-        ("Month-to-month", 1, 1, 0.90, True, 100.0, 90.0, 12.0),
-        ("Month-to-month", 3, 0, 0.60, True, 200.0, 120.0, None),
-        ("Month-to-month", 5, 1, 0.20, False, 300.0, 60.0, None),
-        ("Two year", 40, 0, 0.05, False, 900.0, 45.0, None),
-        ("Two year", 60, None, 0.10, False, 800.0, 80.0, None),
+        ("Month-to-month", 1, 1, 0.90, True, 100.0, 90.0),
+        ("Month-to-month", 3, 0, 0.60, True, 200.0, 120.0),
+        ("Month-to-month", 5, 1, 0.20, False, 300.0, 60.0),
+        ("Two year", 40, 0, 0.05, False, 900.0, 45.0),
+        ("Two year", 60, None, 0.10, False, 800.0, 80.0),
     ]
     return pd.DataFrame(rows, columns=COLUMNS)
 
@@ -28,7 +30,7 @@ def test_histogram_bins_and_edges() -> None:
 
 
 def test_summary_totals_segments_and_campaign_scope() -> None:
-    out = summarise(_frame(), threshold=0.5)
+    out = summarise(_frame(), threshold=0.5, scope=SCOPE)
     assert out["n_customers"] == 5 and out["n_at_risk"] == 2 and out["n_labelled"] == 4
     assert np.isclose(out["total_value_at_risk"], 395.0)
     assert np.isclose(out["at_risk_value_at_risk"], 210.0)
@@ -37,7 +39,8 @@ def test_summary_totals_segments_and_campaign_scope() -> None:
 
 
 def test_km_curve_uses_only_labelled_customers() -> None:
-    km = {c["contract"]: c for c in summarise(_frame(), threshold=0.5)["km_by_contract"]}
+    curves = summarise(_frame(), threshold=0.5, scope=SCOPE)["km_by_contract"]
+    km = {c["contract"]: c for c in curves}
     mtm = km["Month-to-month"]
     assert mtm["n"] == 3 and mtm["n_churned"] == 2 and mtm["months"][0] == 0
     # churn at 1 (3 at risk) then at 5 (1 at risk): S = 1, 2/3, ..., 0
@@ -45,3 +48,18 @@ def test_km_curve_uses_only_labelled_customers() -> None:
     assert mtm["survival"][5] == 0.0
     assert km["Two year"]["n"] == 1  # the unlabelled customer is excluded
     assert all(np.diff(mtm["survival"]) <= 0)
+
+
+def test_campaign_scope_matches_phase4_definition() -> None:
+    cols = ["customer_id", "action", "groups", "base_cost", "risk_before", "risk_reduction", "clv"]
+    cands = pd.DataFrame(
+        [
+            ("A", "discount_10", ("discount",), 10.0, 0.9, 0.5, 100.0),  # 0.5*100*0.5-10 = 15
+            ("A", "discount_20", ("discount",), 30.0, 0.9, 0.7, 100.0),  # 35-30 = 5 (worse)
+            ("B", "auto_payment", ("payment",), 50.0, 0.8, 0.2, 100.0),  # 0.2*100*0.5-50 < 0
+        ],
+        columns=cols,
+    )
+    scope = campaign_scope(cands, {"discount": 0.5, "payment": 0.5})
+    assert scope == {"n_with_offer": 1, "full_cost": 10.0}  # A's best plan only; B has none
+    assert campaign_scope(cands.iloc[0:0], {}) == {"n_with_offer": 0, "full_cost": 0.0}

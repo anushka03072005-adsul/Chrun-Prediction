@@ -7,7 +7,7 @@ from typing import Any, Literal, TypeVar
 
 import pandas as pd
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session, aliased, selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Customer, Recommendation, Score
 from app.overview import COLUMNS as OVERVIEW_COLUMNS
@@ -184,8 +184,7 @@ def count_customers(session: Session, f: CustomerFilters) -> int:
 
 def overview_frame(session: Session, f: CustomerFilters) -> pd.DataFrame:
     """One row per filtered customer for :func:`app.overview.summarise`: segment, tenure,
-    observed churn, latest score, and the cost of the customer's best (rank 1) offer."""
-    best = aliased(Recommendation)
+    observed churn and latest score."""
     stmt = _filtered(
         select(
             Customer.contract,
@@ -195,11 +194,9 @@ def overview_frame(session: Session, f: CustomerFilters) -> pd.DataFrame:
             Score.at_risk,
             Score.clv,
             Score.value_at_risk,
-            best.cost,
         )
         .select_from(Customer)
-        .join(Score, Customer.latest_score_id == Score.id)
-        .outerjoin(best, (best.score_id == Score.id) & (best.rank == 1)),
+        .join(Score, Customer.latest_score_id == Score.id),
         f,
     )
     rows = session.execute(stmt).all()

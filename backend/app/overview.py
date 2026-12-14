@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 from lifelines import KaplanMeierFitter
 
+from retainiq.optimize.options import best_option_per_customer, make_options
+
 COLUMNS = [
     "contract",
     "tenure",
@@ -21,7 +23,6 @@ COLUMNS = [
     "at_risk",
     "clv",
     "value_at_risk",
-    "best_cost",
 ]
 CONTRACT_ORDER = ["Month-to-month", "One year", "Two year"]
 
@@ -63,8 +64,20 @@ def km_by_contract(frame: pd.DataFrame) -> list[dict[str, Any]]:
     return out
 
 
-def summarise(frame: pd.DataFrame, threshold: float, bins: int = 20) -> dict[str, Any]:
-    """The Overview payload from one row per customer (``COLUMNS``)."""
+def campaign_scope(candidates: pd.DataFrame, acceptance: dict[str, float]) -> dict[str, Any]:
+    """Budget scale, defined as in the Phase 4 back-test: each eligible customer's best plan by
+    expected net value (risk reduction x CLV x acceptance - cost, positive only); ``full_cost``
+    is what giving every such customer that plan would cost."""
+    if candidates.empty:
+        return {"n_with_offer": 0, "full_cost": 0.0}
+    best = best_option_per_customer(make_options(candidates, acceptance))
+    return {"n_with_offer": int(len(best)), "full_cost": float(best["cost"].sum())}
+
+
+def summarise(
+    frame: pd.DataFrame, threshold: float, scope: dict[str, Any], bins: int = 20
+) -> dict[str, Any]:
+    """The Overview payload from one row per customer (``COLUMNS``) and the campaign scope."""
     at = frame["at_risk"].astype(bool)
     segments: list[dict[str, Any]] = []
     for contract, g in frame.groupby("contract", sort=False):
@@ -92,9 +105,5 @@ def summarise(frame: pd.DataFrame, threshold: float, bins: int = 20) -> dict[str
         "risk_histogram": risk_histogram(frame["risk"], at, bins),
         "segments": segments,
         "km_by_contract": km_by_contract(frame),
-        "campaign": {
-            "n_eligible": int(len(eligible)),
-            "n_with_offer": int(eligible["best_cost"].notna().sum()),
-            "full_cost": float(eligible["best_cost"].fillna(0).sum()),
-        },
+        "campaign": {"n_eligible": int(len(eligible)), **scope},
     }
