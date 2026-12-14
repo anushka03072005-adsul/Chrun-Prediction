@@ -218,8 +218,9 @@ def build_tools(sessions: sessionmaker[Session], service: ScoringService) -> lis
         ),
         Tool(
             "explain_customer",
-            "Why a customer is (or is not) likely to churn: churn risk, 3/6/12-month churn "
-            "probability, CLV, top SHAP drivers and profile.",
+            "One customer's churn outlook and value: churn risk, why (top SHAP drivers), "
+            "probability of churning within 3/6/12 months, CLV = expected revenue over the next "
+            "24 months (clv_24m), and profile. Does not include retention offers.",
             id_param,
             explain_customer,
         ),

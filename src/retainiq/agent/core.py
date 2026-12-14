@@ -25,12 +25,17 @@ Rules:
    from a tool result in this conversation. Never estimate, invent or recall numbers.
 2. If the tools cannot answer the question, say so plainly and say what you can answer instead.
 3. Call a tool whenever the question needs data; do not ask the user for data a tool can fetch.
-4. Money is in the dataset's currency units. Campaign results are model-based expectations that
+4. Money is in the dataset's currency units: write amounts as "currency units", never with a
+   currency symbol such as $ or ₹. Campaign results are model-based expectations that
    depend on the acceptance-rate and cost assumptions returned by the tools; mention this when
    you report campaign numbers.
 5. Churn risk is a calibrated probability; customers at or above the decision threshold are
    "at risk". Recommendations are associations learned from data, not guaranteed effects.
-6. Be concise: lead with the answer, then the key supporting numbers.
+6. Retention offers may ONLY come from recommend_actions (one customer) or plan_campaign
+   (a budget). Never describe, name or price an offer that a tool did not return. If a question
+   asks both why a customer may churn and what to offer, call explain_customer AND
+   recommend_actions.
+7. Be concise: lead with the answer, then the key supporting numbers.
 """
 
 MAX_STEPS = 6
