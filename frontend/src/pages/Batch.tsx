@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { api } from "../api/client";
-import type { BatchStatus } from "../api/types";
+import type { BatchStatus, DriftSummary } from "../api/types";
 import { Card, ErrorBox, PageHeader } from "../components/ui";
 import { count, dateTime } from "../lib/format";
 
@@ -24,6 +24,70 @@ const STATUS_STYLE: Record<BatchStatus["status"], { icon: string; cls: string; l
   done: { icon: "✓", cls: "text-good-ink", label: "Done" },
   failed: { icon: "✕", cls: "text-critical", label: "Failed" },
 };
+
+/** On demand: do this batch's customers look like the data the model was trained on? */
+export function DriftCheck({ batchId }: { batchId: string }) {
+  const [state, setState] = useState<"idle" | "loading">("idle");
+  const [result, setResult] = useState<DriftSummary>();
+  const [error, setError] = useState<Error>();
+
+  const run = async () => {
+    setState("loading");
+    setError(undefined);
+    try {
+      setResult(await api.drift({ batch_id: batchId }));
+    } catch (e) {
+      setError(e as Error);
+    } finally {
+      setState("idle");
+    }
+  };
+
+  if (!result)
+    return (
+      <div className="mt-2 text-xs">
+        <button
+          onClick={() => void run()}
+          disabled={state === "loading"}
+          className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-2 disabled:opacity-60"
+        >
+          {state === "loading" ? "Comparing… (can take a minute)" : "Compare with training data"}
+        </button>
+        {error && <p role="alert" className="mt-1 text-critical">{error.message}</p>}
+      </div>
+    );
+  const changed = result.columns.filter((c) => c.drifted).map((c) => c.column);
+  return (
+    <div className="mt-2 rounded-md bg-surface-2 p-2.5 text-xs" role="status">
+      <p className="font-medium">
+        {result.dataset_drift ? (
+          <span className="text-critical">
+            <span aria-hidden>⚠ </span>These customers look different from the training data
+          </span>
+        ) : (
+          <span className="text-good-ink">
+            <span aria-hidden>✓ </span>These customers look like the training data
+          </span>
+        )}
+      </p>
+      <p className="mt-1 text-ink-2">
+        {result.n_drifted} of {result.n_columns} inputs differ
+        {changed.length > 0 && `: ${changed.slice(0, 6).join(", ")}${changed.length > 6 ? "…" : ""}`}.{" "}
+        {result.dataset_drift
+          ? "Risk scores for this batch may be less reliable."
+          : "The model's scores should be as reliable as in testing."}{" "}
+        <a
+          href={api.driftReportUrl({ batch_id: batchId })}
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-accent hover:underline"
+        >
+          Full report ↗
+        </a>
+      </p>
+    </div>
+  );
+}
 
 /** Polls one job until it finishes. */
 function JobRow({ id }: { id: string }) {
@@ -92,6 +156,7 @@ function JobRow({ id }: { id: string }) {
           </Link>
         )}
       </div>
+      {job.status === "done" && <DriftCheck batchId={job.id} />}
       {job.error && (
         <p role="alert" className="mt-2 text-sm text-critical">
           {job.error}

@@ -8,6 +8,7 @@ import type {
   CustomerFilters,
   CustomerPage,
   CustomerProfile,
+  DriftSummary,
   Health,
   ModelInfo,
   Overview,
@@ -95,6 +96,10 @@ export const api = {
     form.append("file", file);
     return request<BatchAccepted>("/batch", { method: "POST", body: form });
   },
+  drift: (f: CustomerFilters = {}, s?: AbortSignal) =>
+    request<DriftSummary>(`/monitoring/drift${query({ ...f })}`, undefined, s),
+  /** Evidently's full HTML report (opened in a new tab, not fetched). */
+  driftReportUrl: (f: CustomerFilters = {}) => `${API_BASE}/monitoring/drift/report${query({ ...f })}`,
   batchStatus: (id: string, s?: AbortSignal) =>
     request<BatchStatus>(`/batch/${encodeURIComponent(id)}`, undefined, s),
 };

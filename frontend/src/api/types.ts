@@ -216,3 +216,23 @@ export type AgentEvent =
   | { type: "tool_result"; name: string; result: unknown }
   | { type: "answer"; content: string; trace: TraceStep[] }
   | { type: "error"; message: string };
+
+/** One feature's drift test against the training data (GET /monitoring/drift). */
+export interface ColumnDrift {
+  column: string;
+  method: string;
+  threshold: number;
+  score: number;
+  drifted: boolean;
+}
+
+export interface DriftSummary {
+  n_current: number;
+  n_reference: number;
+  n_columns: number;
+  n_drifted: number;
+  share_drifted: number;
+  dataset_drift: boolean;
+  drift_share_threshold: number;
+  columns: ColumnDrift[];
+}

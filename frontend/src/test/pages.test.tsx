@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 import AgentPage from "../pages/Agent";
+import { DriftCheck } from "../pages/Batch";
 import CustomerDetailPage from "../pages/CustomerDetail";
 import CustomersPage from "../pages/Customers";
 
@@ -119,5 +120,45 @@ describe("Ask RetainIQ page", () => {
     );
     fireEvent.click(screen.getByText(/How many customers are at risk/));
     expect((await screen.findByRole("alert")).textContent).toContain("429");
+  });
+});
+
+describe("Batch drift check", () => {
+  it("asks the API on click and explains the result in plain words", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      json({
+        n_current: 120,
+        n_reference: 5634,
+        n_columns: 19,
+        n_drifted: 11,
+        share_drifted: 11 / 19,
+        dataset_drift: true,
+        drift_share_threshold: 0.5,
+        columns: [
+          { column: "Contract", method: "Z-test p_value", threshold: 0.05, score: 0.001, drifted: true },
+          { column: "gender", method: "Z-test p_value", threshold: 0.05, score: 0.6, drifted: false },
+        ],
+      }),
+    );
+    render(<DriftCheck batchId="b-1" />);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Compare with training data" }));
+    expect(await screen.findByText(/look different from the training data/)).toBeTruthy();
+    expect(screen.getByText(/11 of 19 inputs differ: Contract\./)).toBeTruthy();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("/api/monitoring/drift?batch_id=b-1");
+    expect(screen.getByRole("link", { name: /Full report/ }).getAttribute("href")).toBe(
+      "/api/monitoring/drift/report?batch_id=b-1",
+    );
+    fetchMock.mockRestore();
+  });
+
+  it("shows the API's reason when there are too few customers", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => json({ detail: "need at least 30 scored customers" }, 422));
+    render(<DriftCheck batchId="b-2" />);
+    fireEvent.click(screen.getByRole("button", { name: "Compare with training data" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("need at least 30");
+    fetchMock.mockRestore();
   });
 });
