@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { NavLink, Route, Routes } from "react-router";
+import { NavLink, Route, Routes, useLocation } from "react-router";
 
 import { api } from "./api/client";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Spinner } from "./components/ui";
 import { useApi } from "./lib/useApi";
 
@@ -55,6 +56,7 @@ function HealthDot() {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
   return (
     <div className="min-h-screen md:flex">
       <aside
@@ -105,6 +107,7 @@ export default function App() {
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <ErrorBoundary key={location.pathname}>
         <Suspense fallback={<Spinner label="Loading page" />}>
         <Routes>
           <Route path="/" element={<OverviewPage />} />
@@ -119,6 +122,7 @@ export default function App() {
           />
         </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );

@@ -155,8 +155,9 @@ docker compose run --rm api python -m app.seed   # score the held-out test custo
 # http://localhost:8000/docs
 ```
 
-Host ports default to 5434 (Postgres) and 6381 (Redis); override with `RETAINIQ_PG_PORT` /
-`RETAINIQ_REDIS_PORT`. API tests: `docker compose --profile test up -d --wait postgres-test
+The dashboard is served at http://localhost:3100 (`docker compose up -d web`). Host ports
+default to 3100 (dashboard), 5434 (Postgres) and 6381 (Redis), chosen to avoid the common
+3000/5432/6379; override with `RETAINIQ_WEB_PORT`, `RETAINIQ_PG_PORT`, `RETAINIQ_REDIS_PORT`. API tests: `docker compose --profile test up -d --wait postgres-test
 redis-test` then `pytest -m api`.
 
 ## Run the dashboard

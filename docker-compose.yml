@@ -70,7 +70,7 @@ services:
     build:
       context: ./frontend
     image: retainiq-web
-    ports: ["${RETAINIQ_WEB_PORT:-3000}:80"]
+    ports: ["${RETAINIQ_WEB_PORT:-3100}:80"]
     depends_on:
       api: {condition: service_healthy}
 

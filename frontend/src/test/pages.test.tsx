@@ -75,6 +75,17 @@ describe("Customer detail page", () => {
 });
 
 describe("Ask RetainIQ page", () => {
+  it("renders when scrollIntoView returns a Promise (recent Chromium)", async () => {
+    Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve()) as never;
+    render(
+      <MemoryRouter>
+        <AgentPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("Try one of these:")).toBeTruthy();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
   it("streams tool calls and shows the answer with a collapsible trace", async () => {
     const sse =
       'event: tool_call\ndata: {"type":"tool_call","name":"query_customers","arguments":"{}"}\n\n' +

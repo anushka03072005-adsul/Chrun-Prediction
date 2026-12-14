@@ -51,7 +51,11 @@ export default function AgentPage() {
   const ctrl = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" }), [turns]);
+  // Braces matter: scrollIntoView returns a Promise in recent browsers, and a value returned
+  // from an effect is treated as its clean-up function.
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [turns]);
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const update = (fn: (t: Turn) => Turn) =>
