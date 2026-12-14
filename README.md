@@ -124,7 +124,7 @@ numbers show the agent works as designed, not that it never fails.
 | At-risk customers | Filterable, sortable, paginated table (risk, 6-month churn, CLV, value at risk, top driver); filters live in the URL |
 | Customer detail | Survival curve, SHAP drivers (raises / lowers risk), recommended-action cards (risk before → after, cost, net value) |
 | Campaign planner | Budget slider scaled to the cost of every at-risk customer's best offer, policy and segment selectors, comparison of all four policies, selected customers, assumptions panel from `business.yaml` |
-| Ask RetainIQ | Streaming chat with the agent; a collapsible tool-call trace under each answer |
+| Ask RetainIQ | Streaming chat with the agent in plain language; while it works it says what it is checking ("Looking up customers…"). The raw tool-call trace stays in the API response (`answer.trace`) for evaluation and debugging, not on screen |
 | Batch scoring | CSV drag-and-drop upload with live job progress |
 
 Light and dark themes (`?theme=light|dark` also works in the URL), responsive down to phone

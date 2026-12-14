@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import { chat } from "../api/client";
-import type { TraceStep } from "../api/types";
 import { Card, PageHeader, inputClass } from "../components/ui";
 import { Markdown } from "../lib/markdown";
 
 interface Turn {
   role: "user" | "assistant";
   content: string;
-  trace?: TraceStep[];
   pending?: string[]; // tools called so far while streaming
   error?: string;
 }
@@ -20,29 +18,14 @@ const SUGGESTIONS = [
   "How well does the churn model perform on held-out data?",
 ];
 
-function Trace({ trace }: { trace: TraceStep[] }) {
-  if (!trace.length) return null;
-  return (
-    <details className="mt-2 rounded-md border border-line bg-surface-2/60 text-xs">
-      <summary className="cursor-pointer px-3 py-1.5 text-ink-2 select-none">
-        Tool calls ({trace.length}): {trace.map((t) => t.tool).join(", ")}
-      </summary>
-      <ol className="space-y-2 px-3 pb-3">
-        {trace.map((t, i) => (
-          <li key={i}>
-            <div className="font-semibold text-ink">
-              {i + 1}. {t.tool}
-              <span className="font-normal text-ink-2"> ({JSON.stringify(t.arguments)})</span>
-            </div>
-            <pre className="mt-1 max-h-64 overflow-auto rounded bg-surface p-2 text-[11px] leading-snug">
-              {JSON.stringify(t.result, null, 2)}
-            </pre>
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
-}
+/** Plain-language status for each tool, shown while the assistant works. */
+const TOOL_STATUS: Record<string, string> = {
+  query_customers: "Looking up customers",
+  explain_customer: "Checking this customer's risk and value",
+  recommend_actions: "Finding the best offers",
+  plan_campaign: "Planning the campaign",
+  get_model_info: "Checking the model's details",
+};
 
 export default function AgentPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -76,7 +59,7 @@ export default function AgentPage() {
       for await (const ev of chat(q, history, ctrl.current.signal)) {
         if (ev.type === "tool_call") update((t) => ({ ...t, pending: [...(t.pending ?? []), ev.name] }));
         else if (ev.type === "answer")
-          update((t) => ({ ...t, content: ev.content, trace: ev.trace, pending: undefined }));
+          update((t) => ({ ...t, content: ev.content, pending: undefined }));
         else if (ev.type === "error") update((t) => ({ ...t, error: ev.message, pending: undefined }));
       }
     } catch (e) {
@@ -91,8 +74,8 @@ export default function AgentPage() {
   return (
     <>
       <PageHeader title="Ask RetainIQ">
-        A retention analyst that answers from the database through read-only tools. Every number
-        in an answer comes from a tool result; open “Tool calls” under an answer to check them.
+        Ask questions in plain English about customers, churn risk, offers or a campaign budget.
+        Answers use only your live data; the assistant never makes numbers up.
       </PageHeader>
       <Card className="flex min-h-[60vh] flex-col">
         <div className="flex-1 space-y-4" aria-live="polite">
@@ -122,7 +105,7 @@ export default function AgentPage() {
                 {t.pending && (
                   <div role="status" className="flex items-center gap-2 text-ink-2">
                     <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-accent" />
-                    {t.pending.length ? `Calling ${t.pending.join(" → ")}…` : "Thinking…"}
+                    {t.pending.length ? `${TOOL_STATUS[t.pending.at(-1)!] ?? "Looking up data"}…` : "Thinking…"}
                   </div>
                 )}
                 {t.content && (
@@ -136,7 +119,6 @@ export default function AgentPage() {
                     {t.error}
                   </div>
                 )}
-                {t.trace && <Trace trace={t.trace} />}
               </div>
             ),
           )}

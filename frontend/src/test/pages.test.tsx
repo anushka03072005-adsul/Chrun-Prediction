@@ -86,7 +86,7 @@ describe("Ask RetainIQ page", () => {
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 
-  it("streams tool calls and shows the answer with a collapsible trace", async () => {
+  it("streams the answer without exposing raw tool data", async () => {
     const sse =
       'event: tool_call\ndata: {"type":"tool_call","name":"query_customers","arguments":"{}"}\n\n' +
       'event: answer\ndata: {"type":"answer","content":"**712** customers are at risk.",' +
@@ -102,7 +102,8 @@ describe("Ask RetainIQ page", () => {
     fireEvent.change(screen.getByLabelText("Question"), { target: { value: "How many at risk?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     expect(await screen.findByText("712")).toBeTruthy();
-    expect(screen.getByText(/Tool calls \(1\): query_customers/)).toBeTruthy();
+    expect(screen.queryByText(/Tool calls/)).toBeNull(); // no raw tool data for end users
+    expect(screen.queryByText(/total_matching/)).toBeNull();
     const body = JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body));
     expect(body).toEqual({ message: "How many at risk?", history: [] });
   });
