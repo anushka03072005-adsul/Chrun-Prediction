@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from retainiq.optimize.knapsack import solve_mckp
+from retainiq.optimize.knapsack import mckp_greedy, solve_mckp
 from retainiq.optimize.options import best_option_per_customer
 
 POLICIES = ["random", "highest_risk", "highest_value_at_risk", "optimiser"]
@@ -68,9 +68,9 @@ def run_policy(
 
 
 def heuristic_hint(options: pd.DataFrame, budget: float) -> set[tuple[str, str]]:
-    """Warm start for the optimiser: the deterministic heuristic selection saving the most."""
+    """Warm start for the optimiser: the best of the MCKP greedy and the ranking heuristics."""
     best = best_option_per_customer(options)
-    sels = [
+    sels = [mckp_greedy(options, budget)] + [
         greedy_fill(best, ranking(best, p), budget)
         for p in ("highest_risk", "highest_value_at_risk")
     ]

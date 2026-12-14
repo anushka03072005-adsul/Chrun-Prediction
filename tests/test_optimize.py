@@ -183,3 +183,44 @@ def test_mckp_never_worse_than_hint() -> None:
     assert float(sel["value"].sum()) >= hint_value - 1e-9
     assert float(sel["cost"].sum()) <= budget + 1e-9
     assert 0.0 <= info["gap"] <= 1.0
+
+
+def test_mckp_greedy_feasible_and_near_optimal() -> None:
+    """The warm-start greedy respects the budget, picks <= 1 option per customer, and on random
+    instances is close to the CP-SAT optimum."""
+    from retainiq.optimize.knapsack import mckp_greedy, solve_mckp
+
+    rng = np.random.default_rng(7)
+    for trial in range(5):
+        n = 240
+        opts = pd.DataFrame(
+            {
+                "customer_id": [f"c{i // 4}" for i in range(n)],
+                "action": [f"a{i % 4}" for i in range(n)],
+                "cost": rng.uniform(5, 60, n).round(2),
+                "value": rng.uniform(1, 150, n).round(2),
+            }
+        )
+        budget = float(opts.groupby("customer_id")["cost"].min().sum()) * (0.2 + 0.15 * trial)
+        g = mckp_greedy(opts, budget)
+        assert float(g["cost"].sum()) <= budget + 1e-9
+        assert g["customer_id"].is_unique
+        opt, info = solve_mckp(opts, budget, time_limit=30)
+        assert info["status"] == "OPTIMAL"
+        assert float(g["value"].sum()) >= 0.95 * float(opt["value"].sum())
+
+
+def test_mckp_greedy_handles_dominated_and_empty() -> None:
+    from retainiq.optimize.knapsack import mckp_greedy
+
+    opts = pd.DataFrame(
+        {
+            "customer_id": ["a", "a", "a", "b"],
+            "action": ["cheap", "dominated", "big", "x"],
+            "cost": [10.0, 20.0, 30.0, 100.0],
+            "value": [50.0, 40.0, 90.0, 500.0],
+        }
+    )
+    sel = mckp_greedy(opts, 30.0)
+    assert list(sel["action"]) == ["big"]  # upgrade cheap -> big (ratio 2.0) fits exactly
+    assert mckp_greedy(opts, 5.0).empty
