@@ -1,7 +1,8 @@
 """SHAP explanations for the Phase 1 risk model.
 
-The saved model is ``CalibratedClassifierCV`` over five XGBoost pipelines (one per internal
-fold). SHAP values are computed with ``TreeExplainer`` on each pipeline's XGBoost model and
+The saved model is ``CalibratedClassifierCV`` over five tree-model pipelines (one per internal
+fold; XGBoost or LightGBM, whichever tuning selected). SHAP values are computed with
+``TreeExplainer`` on each pipeline's model and
 averaged, so they explain the ensemble's average log-odds margin *before* calibration
 (calibration is monotone, so the ranking of drivers is preserved). One-hot columns are summed
 back into their source feature for readable explanations.
@@ -17,6 +18,22 @@ import shap
 from numpy.typing import NDArray
 
 NOMINAL_PREFIX = "cat__"
+
+
+def raw_margin(model: Any, Z: Any) -> NDArray[Any]:
+    """Log-odds margin (before the sigmoid) of a fitted XGBoost or LightGBM classifier.
+
+    The two libraries name this differently, and LightGBM silently ignores XGBoost's
+    ``output_margin`` (returning class labels), so the dispatch is explicit.
+    """
+    module = type(model).__module__
+    if module.startswith("xgboost"):
+        return np.asarray(model.predict(Z, output_margin=True), dtype=float)
+    if module.startswith("lightgbm"):
+        return np.asarray(model.predict(Z, raw_score=True), dtype=float)
+    raise TypeError(f"unsupported model type for margins: {type(model).__name__}")
+
+
 # Engineered features that are a pure re-encoding of one raw column are credited to it, so the
 # contract effect is not split between `contract_months` and the Contract one-hot columns.
 ENGINEERED_SOURCE: dict[str, str] = {
@@ -68,6 +85,16 @@ class RiskExplainer:
             np.mean([np.ravel(e.expected_value)[0] for e in self.explainers])
         )
         return pd.DataFrame(np.mean(vals, axis=0), columns=self.feature_names, index=X.index)
+
+    def margins(self, X: pd.DataFrame) -> NDArray[Any]:
+        """The ensemble's mean log-odds margin, which SHAP values plus base value add up to."""
+        return np.asarray(
+            np.mean(
+                [raw_margin(p.named_steps["model"], p[:-1].transform(X)) for p in self.pipelines],
+                axis=0,
+            ),
+            dtype=float,
+        )
 
     def grouped(self, shap_df: pd.DataFrame) -> pd.DataFrame:
         """Sum SHAP values of columns that come from the same source feature."""

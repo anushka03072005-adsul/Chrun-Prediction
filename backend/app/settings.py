@@ -35,6 +35,7 @@ class Settings:
     load_models: bool
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"
+    cors_origins: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -50,4 +51,20 @@ class Settings:
             load_models=os.environ.get("RETAINIQ_LOAD_MODELS", "1") != "0",
             groq_api_key=os.environ.get("GROQ_API_KEY") or None,
             groq_model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+            cors_origins=parse_origins(os.environ.get("CORS_ORIGINS", "")),
         )
+
+
+def parse_origins(raw: str) -> tuple[str, ...]:
+    """Comma-separated browser origins allowed to call the API (e.g. the Firebase site).
+
+    Empty means same-origin only (the dashboard is then served behind the same host). A
+    wildcard is refused: the dashboard is the only intended browser client.
+    """
+    origins = tuple(o.strip().rstrip("/") for o in raw.split(",") if o.strip())
+    if "*" in origins:
+        raise ValueError("CORS_ORIGINS must list explicit origins, not '*'")
+    for o in origins:
+        if not o.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+            raise ValueError(f"CORS origin must be https (or localhost): {o!r}")
+    return origins

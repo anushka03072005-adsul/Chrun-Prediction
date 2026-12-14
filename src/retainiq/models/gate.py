@@ -30,4 +30,8 @@ def run_gate(reports_dir: Path | None = None) -> tuple[bool, str]:
     baseline: dict[str, Any] = json.loads((reports / "baseline_metrics.json").read_text("utf-8"))
     latest: dict[str, Any] = json.loads((reports / "phase1_metrics.json").read_text("utf-8"))
     current = float(latest["test"]["at_threshold"]["pr_auc"])
-    return check_gate(current, float(baseline["test_pr_auc"]), float(baseline["tolerance"]))
+    passed, message = check_gate(
+        current, float(baseline["test_pr_auc"]), float(baseline["tolerance"])
+    )
+    final = latest.get("final", {})
+    return passed, f"{message}; model {final.get('candidate')} ({final.get('calibration')})"

@@ -144,13 +144,7 @@ def test_shap_explanation_is_additive(engine) -> None:  # type: ignore[no-untype
     )
     X = engine.features.iloc[:20]
     grouped = ex.grouped(ex.shap_values(X))
-    margins = np.mean(
-        [
-            p.named_steps["model"].predict(p[:-1].transform(X), output_margin=True)
-            for p in ex.pipelines
-        ],
-        axis=0,
-    )
+    margins = ex.margins(X)
     assert ex.expected_value is not None
     np.testing.assert_allclose(grouped.sum(axis=1) + ex.expected_value, margins, atol=1e-4)
     assert "contract_months" not in grouped.columns and "Contract" in grouped.columns

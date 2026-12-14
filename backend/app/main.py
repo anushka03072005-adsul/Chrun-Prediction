@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.logging_setup import RequestIdMiddleware, configure_logging, request_id_var
@@ -60,6 +61,16 @@ def create_app(
     app.state.enqueue = enqueue or _celery_enqueue
     app.state.agent_client = agent_client
     app.add_middleware(RequestIdMiddleware)
+    if settings.cors_origins:
+        # The dashboard may be hosted on another origin (e.g. Firebase Hosting).
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET", "POST"],
+            allow_headers=["content-type", "x-request-id"],
+            expose_headers=["x-request-id"],
+            max_age=600,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:

@@ -16,7 +16,12 @@ import type {
 } from "./types";
 import { parseSSE } from "../lib/sse";
 
-export const API_BASE = "/api";
+// Same-origin "/api" by default (Vite proxy in dev, nginx in Docker). A dashboard hosted
+// elsewhere (e.g. Firebase Hosting) is built with VITE_API_BASE=https://<api-host>.
+export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "/api").replace(
+  /\/+$/,
+  "",
+);
 
 /** An API error with the HTTP status and the server's message. */
 export class ApiError extends Error {

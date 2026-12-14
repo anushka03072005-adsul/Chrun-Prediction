@@ -33,8 +33,8 @@ def write_phase3_report(res: dict[str, Any], path: Path) -> Path:
         "combination of catalogue actions (at most one per group) — an exhaustive search.",
         "- **Sanity check**: DiCE counterfactuals restricted to the catalogue, snapped to the "
         "matching catalogue plan and scored the same way.",
-        "- **Explanations**: TreeSHAP averaged over the 5 calibrated XGBoost sub-models (log-odds "
-        "before calibration); one-hot columns summed back to their source feature.",
+        "- **Explanations**: TreeSHAP averaged over the 5 calibrated tree-model sub-models "
+        "(log-odds before calibration); one-hot columns summed back to their source feature.",
         f"- **Locked** (never changed): {', '.join(f'`{f}`' for f in res['locked_features'])}. "
         "Features outside the catalogue are never changed either.",
         "",
