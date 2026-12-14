@@ -60,6 +60,8 @@ packages = ["src/retainiq", "backend/app"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
+# The legacy notebook is kept unchanged, for reference only.
+extend-exclude = ["legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "NPY", "PD"]

@@ -1,0 +1,8 @@
+{
+  "description": "Accepted risk model; CI fails if a retrain's held-out test PR-AUC is more than `tolerance` below test_pr_auc.",
+  "source": "reports/phase1_metrics.json (test.at_threshold.pr_auc)",
+  "model": "xgb_weighted (isotonic), threshold 0.17",
+  "mlflow_run_id": "cd3299fae4c04e09a8e03768e2b02f51",
+  "test_pr_auc": 0.6627252918194008,
+  "tolerance": 0.01
+}

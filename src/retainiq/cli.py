@@ -26,11 +26,25 @@ def main(argv: list[str] | None = None) -> int:
     p_rec.add_argument("customer_id")
     p_rec.add_argument("-k", type=int, default=3)
     sub.add_parser("backtest", help="Phase 4: budget optimiser vs targeting policies")
+    sub.add_parser("fetch-data", help="Download the raw dataset (checksum-verified)")
+    sub.add_parser("gate", help="Fail if test PR-AUC fell below the recorded baseline")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     warnings.filterwarnings("ignore", category=FutureWarning)
     warnings.filterwarnings("ignore", category=UserWarning)
+
+    if args.command == "fetch-data":
+        from retainiq.data.download import fetch_raw
+
+        print(f"Dataset ready: {fetch_raw()}")
+        return 0
+    if args.command == "gate":
+        from retainiq.models.gate import run_gate
+
+        passed, message = run_gate()
+        print(message)
+        return 0 if passed else 1
 
     from retainiq.models.report import format_eval
     from retainiq.models.train import evaluate, train
