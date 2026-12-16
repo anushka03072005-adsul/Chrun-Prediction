@@ -33,6 +33,3 @@ Thumbs.db
 
 # Logs
 *.log
-
-# Production secrets
-deploy/.env.prod

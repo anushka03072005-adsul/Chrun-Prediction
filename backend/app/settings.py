@@ -56,7 +56,7 @@ class Settings:
 
 
 def parse_origins(raw: str) -> tuple[str, ...]:
-    """Comma-separated browser origins allowed to call the API (e.g. the Firebase site).
+    """Comma-separated browser origins allowed to call the API (empty by default).
 
     Empty means same-origin only (the dashboard is then served behind the same host). A
     wildcard is refused: the dashboard is the only intended browser client.

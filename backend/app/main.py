@@ -62,7 +62,7 @@ def create_app(
     app.state.agent_client = agent_client
     app.add_middleware(RequestIdMiddleware)
     if settings.cors_origins:
-        # The dashboard may be hosted on another origin (e.g. Firebase Hosting).
+        # Allow a dashboard served from another origin (off unless CORS_ORIGINS is set).
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),

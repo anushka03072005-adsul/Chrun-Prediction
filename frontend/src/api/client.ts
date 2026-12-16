@@ -18,7 +18,7 @@ import type {
 import { parseSSE } from "../lib/sse";
 
 // Same-origin "/api" by default (Vite proxy in dev, nginx in Docker). A dashboard hosted
-// elsewhere (e.g. Firebase Hosting) is built with VITE_API_BASE=https://<api-host>.
+// on another origin is built with VITE_API_BASE=https://<api-host>.
 export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "/api").replace(
   /\/+$/,
   "",

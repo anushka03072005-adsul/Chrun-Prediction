@@ -62,7 +62,7 @@ SHAP, lifelines, scikit-survival, DiCE (`dice-ml`), OR-Tools, MLflow, pandera, E
 **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2 + Alembic, PostgreSQL, Celery + Redis
 **AI agent:** Groq LLM API with tool calling
 **Frontend:** React + TypeScript + Vite + Tailwind, Recharts
-**Infra:** Docker, Docker Compose, GitHub Actions, Azure VM
+**Infra:** Docker, Docker Compose, GitHub Actions (runs locally only; not deployed)
 **Quality:** pytest, ruff, mypy, pre-commit
 
 ---
@@ -275,7 +275,7 @@ Light/dark theme, responsive, loading and error states everywhere.
 
 ---
 
-### Phase 8 — MLOps, CI, deployment
+### Phase 8 — MLOps and CI
 
 **Tasks**
 1. GitHub Actions: lint (ruff), type-check (mypy), tests (with Postgres + Redis services),
@@ -285,14 +285,13 @@ Light/dark theme, responsive, loading and error states everywhere.
 3. Evidently drift report: compare an uploaded batch with the training distribution; expose
    `GET /monitoring/drift` and link it from the dashboard.
 4. Model card in `reports/model_card.md` (data, intended use, metrics, limitations, assumptions).
-5. Docker Compose production profile (Nginx reverse proxy, backend, worker, Postgres, Redis,
-   frontend build) and deploy to an Azure VM. HTTPS if a domain is available.
+5. ~~Production deployment~~ — dropped: the project runs on localhost only (`docker compose up`).
 6. README: problem statement, architecture diagram, results tables (real numbers only), how to
-   run locally, screenshots, live demo link.
+   run locally, screenshots.
 
 **Acceptance criteria**
 - CI is green on `main`.
-- Live demo reachable; `/health` endpoint returns model version.
+- Locally, `/health` returns the model version.
 
 ---
 
@@ -310,4 +309,4 @@ Light/dark theme, responsive, loading and error states everywhere.
 - Formulated campaign targeting as a budget-constrained knapsack (OR-Tools); back-testing showed
   __% more revenue saved per ₹ than risk-ranked targeting.
 - Built a tool-calling LLM agent that answers retention questions using only SQL, SHAP and
-  optimiser outputs; shipped with FastAPI, React + TS, Celery, Docker, GitHub Actions CI and Azure.
+  optimiser outputs; shipped with FastAPI, React + TS, Celery, Docker, GitHub Actions CI.
